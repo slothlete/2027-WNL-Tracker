@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WNL 2027 Ninja Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2740;
+      --border: #263554;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .countdown-pill {
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Hero Dashboard Card */
+    .hero-card {
+      background: linear-gradient(135deg, #162238 0%, #10192b 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 78px;
+      height: 78px;
+    }
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .ring-text span {
+      font-size: 0.58rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .phase-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .hero-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .hero-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Stat Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Phase Progress Strip */
+    .phase-bars {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .phase-bars-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .bar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bar-track {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .bar-label {
+      font-size: 0.64rem;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Filters */
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    select, input[type="text"], input[type="date"] {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      outline: none;
+      appearance: none;
+    }
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+    .section-head h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .btn {
+      background: var(--accent);
+      color: #081220;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Session / Skill Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card.done { border-color: rgba(52, 211, 153, 0.45); }
+    .card.modified { border-color: rgba(251, 191, 36, 0.45); }
+    .card.skipped { border-color: rgba(248, 113, 113, 0.4); opacity: 0.8; }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .badge-day { background: var(--accent-soft); color: var(--accent); }
+    .badge-skill { background: var(--purple-soft); color: var(--purple); }
+    .badge-rx { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* Add Skill Box */
+    .add-skill-panel {
+      background: var(--surface-2);
+      border: 1px dashed rgba(167, 139, 250, 0.5);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .add-skill-panel.open { display: block; }
+    .add-skill-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 10px 4px 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.05rem; }
+    .nav-btn.active { color: var(--accent); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Plan / Rules / Backup Cards */
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .info-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+    .info-card p, .info-card li {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .info-card ul { padding-left: 18px; }
+    .backup-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>WNL 2027 Tracker</h1>
+      <div class="countdown-pill" id="countdownPill">-- days to Worlds</div>
+    </div>
+
+    <!-- LOG VIEW -->
+    <div id="view-log" class="view active">
+      <!-- Original-style Dashboard Hero -->
+      <div class="hero-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="#1e293b" stroke-width="7"></circle>
+            <circle id="ringProgress" cx="40" cy="40" r="34" fill="none" stroke="#38bdf8" stroke-width="7"
+              stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"></circle>
+          </svg>
+          <div class="ring-text">
+            <div id="ringPct">0%</div>
+            <span>Overall</span>
+          </div>
+        </div>
+        <div class="hero-info">
+          <div class="phase-tag" id="heroPhaseTag">Phase 1: Base & Tendons</div>
+          <div class="hero-title" id="heroTitle">Week 1 — Comeback & Volume</div>
+          <div class="hero-sub" id="heroSub">Backyard Rig + Ninja Obstacle Lifting Academy</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statCompleted">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statRate">0.0%</div>
+          <div class="stat-label">Rate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statFeel">-</div>
+          <div class="stat-label">Avg Feel</div>
+        </div>
+      </div>
+
+      <div class="phase-bars">
+        <div class="phase-bars-title">
+          <span>26-Week Macrocycle Progress</span>
+          <span id="totalSessionsLabel">0 / 0 logged</span>
+        </div>
+        <div class="bar-grid" id="phaseBarGrid"></div>
+      </div>
+
+      <div class="filters">
+        <select id="weekFilter"></select>
+        <select id="statusFilter">
+          <option value="all">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Done">Done</option>
+          <option value="Modified">Modified</option>
+          <option value="Skipped">Skipped</option>
+        </select>
+      </div>
+
+      <!-- Strength & Sessions -->
+      <div class="section-head">
+        <h2>Strength & Sessions</h2>
+      </div>
+      <div id="sessionsList"></div>
+
+      <!-- Obstacle Skills Section -->
+      <div class="section-head">
+        <h2>Obstacle Skills Log</h2>
+        <button class="btn" id="toggleAddSkillBtn">+ Add Skill</button>
+      </div>
+
+      <div class="add-skill-panel" id="addSkillPanel">
+        <div class="add-skill-row">
+          <input type="text" id="newSkillName" placeholder="Skill name (e.g. Cliffhanger)" />
+          <input type="text" id="newSkillLoc" placeholder="Location (e.g. Academy / Backyard)" />
+        </div>
+        <div class="add-skill-row">
+          <input type="text" id="newSkillTarget" placeholder="Target (e.g. 3x clean runs)" />
+          <button class="btn" id="saveNewSkillBtn">Save Skill</button>
+        </div>
+      </div>
+
+      <div id="skillsList"></div>
+    </div>
+
+    <!-- 26-WK PLAN VIEW -->
+    <div id="view-plan" class="view">
+      <div class="info-card">
+        <h3>Phase 1: Base & Tendons (Weeks 1–8)</h3>
+        <p>Rebuild grip durability, elbow tendon tolerance, and baseline strength. Focus on clean strict OHP, dead hangs, 90° lock-offs, power cleans, belt squats, bench, and deadlift volume.</p>
+      </div>
+      <div class="info-card">
+        <h3>Phase 2: Strength & Power (Weeks 9–15)</h3>
+        <p>Increase intensity on primary lifts (push press/OHP, heavy cleans, deadlifts) and transition obstacle work to longer 4–5 obstacle link sequences.</p>
+      </div>
+      <div class="info-card">
+        <h3>Phase 3: Ninja Specificity (Weeks 16–22)</h3>
+        <p>High-specificity efficiency work at Ninja Obstacle Lifting Academy and on the backyard rig. Run simulated Stage 1 & Stage 2 courses under clock pressure.</p>
+      </div>
+      <div class="info-card">
+        <h3>Phase 4: WNL Worlds Peak & Taper (Weeks 23–26)</h3>
+        <p>Reduce lifting volume sharply while keeping nervous system snappy. Prioritize skin care, elbow freshness, and clean single-attempt execution for June 2027 Worlds.</p>
+      </div>
+    </div>
+
+    <!-- RULES VIEW -->
+    <div id="view-rules" class="view">
+      <div class="info-card">
+        <h3>Autoregulation & Elbow/Grip Feel</h3>
+        <ul>
+          <li><strong>5 (Fresh):</strong> Full send — hit prescribed sets/reps and obstacle links.</li>
+          <li><strong>3–4 (OK):</strong> Stick to the plan, keep transitions crisp.</li>
+          <li><strong>2 (Tight/Sore):</strong> Cut 1 working set or drop high-shock laches.</li>
+          <li><strong>1 (Painful):</strong> Swap to isometric hangs or light mobility; mark as <em>Modified</em>.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>Academy vs. Backyard Rig</h3>
+        <ul>
+          <li>Use <strong>Ninja Obstacle Lifting Academy</strong> shifts for dynamic flow, linking 3–5 obstacles, and specialty holds.</li>
+          <li>Use the <strong>Backyard Rig</strong> for focused grip strength (dead hangs, lock-offs), lache consistency, and quick skill reps.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- BACKUP VIEW -->
+    <div id="view-backup" class="view">
+      <div class="info-card">
+        <h3>Backup & Restore</h3>
+        <p>All workout logs, dashboard stats, and custom skills are stored locally on your device. Export a JSON file anytime to back up your progress.</p>
+        <div class="backup-actions">
+          <button class="btn" id="exportBtn">Export JSON Backup</button>
+          <button class="btn btn-ghost" id="importBtn">Import JSON Backup</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" />
+          <button class="btn btn-danger" id="resetBtn" style="padding:10px;font-size:0.84rem;">Reset All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="log"><span class="ico">✓</span>Log</button>
+    <button class="nav-btn" data-tab="plan"><span class="ico">▤</span>26-Wk Plan</button>
+    <button class="nav-btn" data-tab="rules"><span class="ico">★</span>Rules</button>
+    <button class="nav-btn" data-tab="backup"><span class="ico">⇪</span>Backup</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "wnl2027_tracker_v2";
+    const WORLDS_DATE = new Date("2027-06-24T00:00:00");
+
+    const PHASES = [
+      { id: 1, name: "Phase 1: Base & Tendons", short: "P1 Base", weeks: [1, 8] },
+      { id: 2, name: "Phase 2: Strength & Power", short: "P2 Power", weeks: [9, 15] },
+      { id: 3, name: "Phase 3: Ninja Specificity", short: "P3 Spec", weeks: [16, 22] },
+      { id: 4, name: "Phase 4: Peak & Taper", short: "P4 Peak", weeks: [23, 26] }
+    ];
+
+    function getPhase(week) {
+      return PHASES.find(p => week >= p.weeks[0] && week <= p.weeks[1]) || PHASES[0];
+    }
+
+    function buildDefaultSessions() {
+      const items = [];
+      for (let w = 1; w <= 26; w++) {
+        const p = getPhase(w);
+        const rx = {
+          ohp: p.id === 1 ? "3x6–8" : p.id === 2 ? "4x5" : p.id === 3 ? "3x4" : "2x3",
+          grip: p.id === 1 ? "4x20s / 3x10s" : p.id === 2 ? "4x15s / 3x12s" : p.id === 3 ? "3x12s" : "2x10s",
+          clean: p.id === 1 ? "4x3" : p.id === 2 ? "5x2" : p.id === 3 ? "4x2" : "3x2",
+          squat: p.id === 1 ? "3x10" : p.id === 2 ? "4x6" : p.id === 3 ? "3x5" : "2x5",
+          flow: p.id === 1 ? "4–5 sets" : p.id === 2 ? "5–6 sets" : p.id === 3 ? "3 full runs" : "2 crisp runs",
+          bench: p.id === 1 ? "3x8" : p.id === 2 ? "4x5" : p.id === 3 ? "3x4" : "2x3",
+          dead: p.id === 1 ? "3x5" : p.id === 2 ? "4x3" : p.id === 3 ? "3x3" : "2x2"
+        };
+        const defs = [
+          { day: 1, title: "Strict OHP", sub: "Academy + OHP", rx: rx.ohp },
+          { day: 2, title: "Dead Hangs + 90° Lock-offs", sub: "Backyard Grip", rx: rx.grip },
+          { day: 3, title: "Power Clean", sub: "Strength & Power", rx: rx.clean },
+          { day: 3, title: "Belt Squat", sub: "Strength & Power", rx: rx.squat },
+          { day: 4, title: "3–4 Obstacle Links", sub: "Academy Flow", rx: rx.flow },
+          { day: 5, title: "Bench Press", sub: "Backyard + Lift", rx: rx.bench },
+          { day: 5, title: "Deadlift", sub: "Backyard + Lift", rx: rx.dead }
+        ];
+        defs.forEach((d, idx) => {
+          items.push({
+            id: `w${w}_s${idx}`,
+            week: w,
+            day: d.day,
+            phase: p.id,
+            phaseName: p.name,
+            title: d.title,
+            sub: d.sub,
+            rx: d.rx,
+            status: "Pending",
+            feel: "",
+            date: "",
+            notes: ""
+          });
+        });
+      }
+      return items;
+    }
+
+    const DEFAULT_SKILLS = [
+      { id: "sk_lache", name: "Laches (Bar-to-Bar)", loc: "Backyard / Academy", target: "3x5 clean catches" },
+      { id: "sk_salmon", name: "Salmon Ladder", loc: "Backyard / Academy", target: "4x4 rungs" },
+      { id: "sk_cliff", name: "Cliffhanger / Ledge Traverse", loc: "Academy", target: "3x clean transitions" },
+      { id: "sk_rings", name: "Rings / Flying Bar", loc: "Backyard / Academy", target: "4x clean transfers" },
+      { id: "sk_peg", name: "Pegboard", loc: "Academy", target: "2x full routes" },
+      { id: "sk_wall", name: "Warp Wall", loc: "Academy", target: "3x confident runs" },
+      { id: "sk_bal", name: "Balance / Precision Steps", loc: "Academy", target: "3x zero-foot-fault" }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        sessions: buildDefaultSessions(),
+        customSkills: DEFAULT_SKILLS.slice(),
+        skillLogs: {} // key: `${week}_${skillId}` -> { status, feel, date, notes }
+      };
+    }
+
+    let state = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Countdown
+    const daysLeft = Math.max(0, Math.ceil((WORLDS_DATE - new Date()) / (1000 * 60 * 60 * 24)));
+    document.getElementById("countdownPill").textContent = `${daysLeft} days to Worlds`;
+
+    // Populate week filter
+    const weekFilter = document.getElementById("weekFilter");
+    const optAll = document.createElement("option");
+    optAll.value = "all";
+    optAll.textContent = "All Weeks (1–26)";
+    weekFilter.appendChild(optAll);
+    for (let w = 1; w <= 26; w++) {
+      const o = document.createElement("option");
+      o.value = String(w);
+      o.textContent = `Week ${w}`;
+      weekFilter.appendChild(o);
+    }
+    weekFilter.value = "1";
+
+    const statusFilter = document.getElementById("statusFilter");
+
+    function updateDashboard() {
+      const total = state.sessions.length;
+      const doneList = state.sessions.filter(s => s.status === "Done");
+      const loggedList = state.sessions.filter(s => s.status !== "Pending");
+      const feels = state.sessions.map(s => Number(s.feel)).filter(n => n >= 1 && n <= 5);
+
+      const rate = total ? (doneList.length / total) * 100 : 0;
+      const avgFeel = feels.length ? (feels.reduce((a, b) => a + b, 0) / feels.length).toFixed(1) : "-";
+
+      document.getElementById("statCompleted").textContent = doneList.length;
+      document.getElementById("statRate").textContent = `${rate.toFixed(1)}%`;
+      document.getElementById("statFeel").textContent = avgFeel;
+      document.getElementById("totalSessionsLabel").textContent = `${loggedList.length} / ${total} logged`;
+
+      // Progress ring
+      const circ = 213.6;
+      const offset = circ - (rate / 100) * circ;
+      document.getElementById("ringProgress").style.strokeDashoffset = offset;
+      document.getElementById("ringPct").textContent = `${Math.round(rate)}%`;
+
+      // Hero phase text based on selected week
+      const selW = weekFilter.value === "all" ? 1 : Number(weekFilter.value);
+      const p = getPhase(selW);
+      document.getElementById("heroPhaseTag").textContent = p.name;
+      document.getElementById("heroTitle").textContent = weekFilter.value === "all" ? "Full 26-Week Macrocycle" : `Week ${selW} Training Log`;
+
+      // Phase bars
+      const grid = document.getElementById("phaseBarGrid");
+      grid.innerHTML = "";
+      PHASES.forEach(ph => {
+        const pSess = state.sessions.filter(s => s.phase === ph.id);
+        const pDone = pSess.filter(s => s.status === "Done").length;
+        const pct = pSess.length ? (pDone / pSess.length) * 100 : 0;
+        const el = document.createElement("div");
+        el.className = "bar-item";
+        el.innerHTML = `
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="bar-label">${ph.short} (${Math.round(pct)}%)</div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    function renderSessions() {
+      const container = document.getElementById("sessionsList");
+      container.innerHTML = "";
+      const wf = weekFilter.value;
+      const sf = statusFilter.value;
+
+      const filtered = state.sessions.filter(s => {
+        if (wf !== "all" && String(s.week) !== wf) return false;
+        if (sf !== "all" && s.status !== sf) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="info-card"><p>No sessions match this filter.</p></div>`;
+        return;
+      }
+
+      filtered.forEach(s => {
+        const card = document.createElement("div");
+        card.className = `card ${s.status.toLowerCase()}`;
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="badges">
+              <span class="badge badge-day">W${s.week} • Day ${s.day}</span>
+              <span class="badge">${s.phaseName}</span>
+            </div>
+            <span class="badge badge-rx">${s.rx}</span>
+          </div>
+          <div class="card-title">${s.title}</div>
+          <div class="card-sub">${s.sub}</div>
+          <div class="field-grid">
+            <div class="field">
+              <label>Status</label>
+              <select data-id="${s.id}" data-field="status">
+                ${["Pending","Done","Modified","Skipped"].map(opt => `<option value="${opt}" ${s.status===opt?"selected":""}>${opt}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label>Elbow/Grip Feel</label>
+              <select data-id="${s.id}" data-field="feel">
+                <option value="">-</option>
+                <option value="1" ${s.feel=="1"?"selected":""}>1 (Sore)</option>
+                <option value="2" ${s.feel=="2"?"selected":""}>2</option>
+                <option value="3" ${s.feel=="3"?"selected":""}>3 (OK)</option>
+                <option value="4" ${s.feel=="4"?"selected":""}>4</option>
+                <option value="5" ${s.feel=="5"?"selected":""}>5 (Fresh)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Date</label>
+              <input type="date" data-id="${s.id}" data-field="date" value="${s.date || ""}" />
+            </div>
+            <div class="field">
+              <label>Load (lbs) / Notes</label>
+              <input type="text" data-id="${s.id}" data-field="notes" placeholder="e.g. 225 lbs, felt snappy" value="${(s.notes||"").replace(/"/g,"&quot;")}" />
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("select, input").forEach(el => {
+        el.addEventListener("change", (e) => {
+          const id = e.target.dataset.id;
+          const field = e.target.dataset.field;
+          const item = state.sessions.find(x => x.id === id);
+          if (item) {
+            item[field] = e.target.value;
+            saveState();
+            updateDashboard();
+            if (field === "status") renderSessions();
+          }
+        });
+      });
+    }
+
+    function renderSkills() {
+      const container = document.getElementById("skillsList");
+      container.innerHTML = "";
+      const activeWeek = weekFilter.value === "all" ? "1" : weekFilter.value;
+      const sf = statusFilter.value;
+
+      state.customSkills.forEach(sk => {
+        const logKey = `${activeWeek}_${sk.id}`;
+        const log = state.skillLogs[logKey] || { status: "Pending", feel: "", date: "", notes: "" };
+        if (sf !== "all" && log.status !== sf) return;
+
+        const card = document.createElement("div");
+        card.className = `card ${log.status.toLowerCase()}`;
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="badges">
+              <span class="badge badge-skill">W${activeWeek} • Skill</span>
+              <span class="badge">${sk.loc || "General"}</span>
+            </div>
+            <button class="btn-danger" data-remove="${sk.id}">Remove</button>
+          </div>
+          <div class="card-title">${sk.name}</div>
+          <div class="card-sub">Target: ${sk.target || "Clean reps"}</div>
+          <div class="field-grid">
+            <div class="field">
+              <label>Status</label>
+              <select data-sk="${logKey}" data-field="status">
+                ${["Pending","Done","Modified","Skipped"].map(opt => `<option value="${opt}" ${log.status===opt?"selected":""}>${opt}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label>Feel</label>
+              <select data-sk="${logKey}" data-field="feel">
+                <option value="">-</option>
+                <option value="1" ${log.feel=="1"?"selected":""}>1 (Sore)</option>
+                <option value="2" ${log.feel=="2"?"selected":""}>2</option>
+                <option value="3" ${log.feel=="3"?"selected":""}>3 (OK)</option>
+                <option value="4" ${log.feel=="4"?"selected":""}>4</option>
+                <option value="5" ${log.feel=="5"?"selected":""}>5 (Fresh)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Date</label>
+              <input type="date" data-sk="${logKey}" data-field="date" value="${log.date || ""}" />
+            </div>
+            <div class="field">
+              <label>Reps / Notes</label>
+              <input type="text" data-sk="${logKey}" data-field="notes" placeholder="e.g. 3/3 clean runs" value="${(log.notes||"").replace(/"/g,"&quot;")}" />
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("select, input").forEach(el => {
+        el.addEventListener("change", (e) => {
+          const key = e.target.dataset.sk;
+          const field = e.target.dataset.field;
+          if (!state.skillLogs[key]) state.skillLogs[key] = { status: "Pending", feel: "", date: "", notes: "" };
+          state.skillLogs[key][field] = e.target.value;
+          saveState();
+          if (field === "status") renderSkills();
+        });
+      });
+
+      container.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const id = e.target.dataset.remove;
+          state.customSkills = state.customSkills.filter(s => s.id !== id);
+          saveState();
+          renderSkills();
+        });
+      });
+    }
+
+    // Add Skill UI
+    const addPanel = document.getElementById("addSkillPanel");
+    document.getElementById("toggleAddSkillBtn").addEventListener("click", () => {
+      addPanel.classList.toggle("open");
+    });
+    document.getElementById("saveNewSkillBtn").addEventListener("click", () => {
+      const name = document.getElementById("newSkillName").value.trim();
+      if (!name) return;
+      const loc = document.getElementById("newSkillLoc").value.trim() || "Academy / Backyard";
+      const target = document.getElementById("newSkillTarget").value.trim() || "Clean reps";
+      state.customSkills.push({
+        id: "sk_" + Date.now(),
+        name,
+        loc,
+        target
+      });
+      document.getElementById("newSkillName").value = "";
+      document.getElementById("newSkillLoc").value = "";
+      document.getElementById("newSkillTarget").value = "";
+      addPanel.classList.remove("open");
+      saveState();
+      renderSkills();
+    });
+
+    weekFilter.addEventListener("change", () => {
+      updateDashboard();
+      renderSessions();
+      renderSkills();
+    });
+    statusFilter.addEventListener("change", () => {
+      renderSessions();
+      renderSkills();
+    });
+
+    // Bottom Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.getElementById(`view-${tab}`).classList.add("active");
+      });
+    });
+
+    // Backup
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "wnl-2027-tracker-backup.json";
+      a.click();
+    });
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && parsed.sessions) {
+            state = parsed;
+            saveState();
+            updateDashboard();
+            renderSessions();
+            renderSkills();
+            alert("Backup restored!");
+          }
+        } catch (err) {
+          alert("Invalid backup file.");
+        }
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Reset all logged workouts and skills?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = loadState();
+        updateDashboard();
+        renderSessions();
+        renderSkills();
+      }
+    });
+
+    updateDashboard();
+    renderSessions();
+    renderSkills();
+  </script>
+</body>
+</html>
