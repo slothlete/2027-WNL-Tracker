@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WNL 2027 Ninja Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151e32;
+      --surface-alt: #1e293b;
+      --border: #2a3752;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.4;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .countdown {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 20px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+    .stat-label { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.06em; margin-top: 2px; font-weight: 600; }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    select, input[type="date"], input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+    .card.done { border-color: rgba(52, 211, 153, 0.45); }
+    .card.modified { border-color: rgba(251, 191, 36, 0.45); }
+    .card.skipped { border-color: rgba(248, 113, 113, 0.4); opacity: 0.8; }
+    .card.skill-card {
+      border-left: 3px solid var(--purple);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+    .badge-day { background: var(--accent-dim); color: var(--accent); }
+    .badge-skill { background: rgba(167, 139, 250, 0.15); color: var(--purple); }
+    .badge-rx { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; font-weight: 700; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 2px; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .section-view { display: none; }
+    .section-view.active { display: block; }
+    .phase-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .phase-title { font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .phase-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+    .phase-list { list-style: none; font-size: 0.88rem; }
+    .phase-list li {
+      padding: 6px 0;
+      border-top: 1px solid rgba(42, 55, 82, 0.6);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rule-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .rule-item h3 { font-size: 0.95rem; color: var(--accent); margin-bottom: 4px; }
+    .rule-item p { font-size: 0.86rem; color: #cbd5e1; }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .btn-danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); color: var(--red); }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 10px 4px 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 1.15rem; line-height: 1; }
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>WNL 2027 Tracker</h1>
+    <div class="countdown" id="countdown">-- days to Worlds</div>
+  </header>
+
+  <main class="container">
+    <!-- LOG TAB -->
+    <section id="view-log" class="section-view active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-completed">0</div>
+          <div class="stat-label">COMPLETED</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-rate">0.0%</div>
+          <div class="stat-label">RATE</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-feel">-</div>
+          <div class="stat-label">AVG FEEL</div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <select id="filter-week"></select>
+        <select id="filter-status">
+          <option value="all">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Done">Done</option>
+          <option value="Modified">Modified</option>
+          <option value="Skipped">Skipped</option>
+        </select>
+      </div>
+
+      <div id="cards-container"></div>
+    </section>
+
+    <!-- 26-WK PLAN TAB -->
+    <section id="view-plan" class="section-view"></section>
+
+    <!-- RULES TAB -->
+    <section id="view-rules" class="section-view">
+      <div class="rule-item">
+        <h3>1. Separate Skill &amp; Lift Logging</h3>
+        <p>Every Academy and Backyard session now has its own dedicated <strong>Obstacle / Skill Work</strong> card alongside strength work so you can track elbow/grip feel and technical notes independently.</p>
+      </div>
+      <div class="rule-item">
+        <h3>2. Tendon Auto-Regulation</h3>
+        <p>If Elbow/Grip Feel drops to <strong>1 (Sore)</strong> or <strong>2</strong> for two consecutive sessions, cut obstacle volume by 30–40% and avoid max-effort crimps or dynos until feel returns to 3+.</p>
+      </div>
+      <div class="rule-item">
+        <h3>3. Weekly Structure</h3>
+        <p>Day 1: Academy + OHP (Skill Work + Strict/Push OHP) &bull; Day 2: Backyard Grip + Skill Work &bull; Day 3: Power Clean &amp; Belt Squat &bull; Day 4: Academy Flow &bull; Day 5: Backyard Skill Work + Bench &amp; Deadlift.</p>
+      </div>
+      <div class="rule-item">
+        <h3>4. Peak &amp; Taper (Weeks 21–26)</h3>
+        <p>Maintain intensity on key links and competition simulations, gradually reduce lift volume by 25–45%, and prioritize crisp, penalty-free executions heading into WNL World Finals (June 2027).</p>
+      </div>
+    </section>
+
+    <!-- BACKUP TAB -->
+    <section id="view-backup" class="section-view">
+      <div class="rule-item">
+        <h3>Local Data Backup</h3>
+        <p style="margin-bottom: 12px;">All workout logs are saved automatically on this device in browser storage. Export a JSON backup periodically so you never lose your progress.</p>
+        <button class="btn btn-primary" onclick="exportData()">Export Backup (.json)</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
+        <button class="btn" onclick="document.getElementById('import-file').click()">Import Backup (.json)</button>
+        <button class="btn btn-danger" onclick="resetData()">Reset All Logs</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="log" onclick="switchTab('log')">
+      <span class="nav-icon">&#10003;</span>
+      <span>Log</span>
+    </button>
+    <button class="nav-btn" data-tab="plan" onclick="switchTab('plan')">
+      <span class="nav-icon">&#9776;</span>
+      <span>26-Wk Plan</span>
+    </button>
+    <button class="nav-btn" data-tab="rules" onclick="switchTab('rules')">
+      <span class="nav-icon">&#9733;</span>
+      <span>Rules</span>
+    </button>
+    <button class="nav-btn" data-tab="backup" onclick="switchTab('backup')">
+      <span class="nav-icon">&#8679;</span>
+      <span>Backup</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <script>
+    const STORAGE_KEY = "wnl_2027_tracker_v2";
+    const WORLDS_DATE = new Date("2027-06-24T00:00:00");
+
+    const PHASES = [
+      {
+        name: "Phase 1: Base & Tendons",
+        weeks: [1, 6],
+        ohp: { name: "Strict OHP", rx: "3x6–8" },
+        grip: { name: "Dead Hangs + 90° Lock-offs", rx: "4x20s / 3x10s" },
+        clean: { name: "Power Clean", rx: "4x3" },
+        squat: { name: "Belt Squat", rx: "3x10" },
+        flow: { name: "3–4 Obstacle Links", rx: "4–5 sets" },
+        bench: { name: "Bench Press", rx: "3x8" },
+        deadlift: { name: "Deadlift", rx: "3x5" },
+        skill1: "25–30 min",
+        skill2: "20–25 min",
+        skill5: "25–30 min"
+      },
+      {
+        name: "Phase 2: Strength & Power",
+        weeks: [7, 13],
+        ohp: { name: "Push Press / Strict OHP", rx: "4x5" },
+        grip: { name: "Weighted Hangs + Lock-offs", rx: "4x12s / 3x8s" },
+        clean: { name: "Power Clean", rx: "5x2–3" },
+        squat: { name: "Belt Squat", rx: "4x6–8" },
+        flow: { name: "4–6 Obstacle Links", rx: "4–5 sets" },
+        bench: { name: "Bench Press", rx: "4x5" },
+        deadlift: { name: "Deadlift", rx: "4x3–4" },
+        skill1: "30–35 min",
+        skill2: "25 min",
+        skill5: "30–35 min"
+      },
+      {
+        name: "Phase 3: Specific Endurance",
+        weeks: [14, 20],
+        ohp: { name: "Push Press", rx: "3x4–5" },
+        grip: { name: "Repeaters + Campus/Laches", rx: "4x(7s/3s)" },
+        clean: { name: "Power Clean (Speed)", rx: "4x2" },
+        squat: { name: "Belt Squat", rx: "3x6" },
+        flow: { name: "6–8 Obstacle Course Runs", rx: "3–4 runs" },
+        bench: { name: "Bench Press", rx: "3x5" },
+        deadlift: { name: "Deadlift", rx: "3x3" },
+        skill1: "35 min",
+        skill2: "25–30 min",
+        skill5: "35–40 min"
+      },
+      {
+        name: "Phase 4: Peak & Taper",
+        weeks: [21, 26],
+        ohp: { name: "Strict / Push OHP (Crisp)", rx: "2–3x3" },
+        grip: { name: "Short Crisp Hangs + Releases", rx: "3x8s" },
+        clean: { name: "Power Clean (Explosive)", rx: "3x2" },
+        squat: { name: "Belt Squat (Light)", rx: "2x5" },
+        flow: { name: "WNL Full Mock Stage Runs", rx: "2–3 runs" },
+        bench: { name: "Bench Press (Maint.)", rx: "2x3–4" },
+        deadlift: { name: "Deadlift (Maint.)", rx: "2x2–3" },
+        skill1: "20–30 min",
+        skill2: "15–20 min",
+        skill5: "20–30 min"
+      }
+    ];
+
+    function getPhase(week) {
+      return PHASES.find(p => week >= p.weeks[0] && week <= p.weeks[1]) || PHASES[0];
+    }
+
+    function buildWorkouts() {
+      const items = [];
+      for (let w = 1; w <= 26; w++) {
+        const p = getPhase(w);
+        const deload = (w === 6 || w === 13 || w === 20 || w === 26) ? " (Deload)" : "";
+        items.push(
+          { id: `w${w}-d1-skill`, week: w, day: 1, phase: p.name + deload, title: "Obstacle / Skill Work", sub: "Academy + OHP", rx: p.skill1, isSkill: true },
+          { id: `w${w}-d1-ohp`, week: w, day: 1, phase: p.name + deload, title: p.ohp.name, sub: "Academy + OHP", rx: p.ohp.rx, isSkill: false },
+          { id: `w${w}-d2-skill`, week: w, day: 2, phase: p.name + deload, title: "Obstacle / Skill Work", sub: "Backyard Grip", rx: p.skill2, isSkill: true },
+          { id: `w${w}-d2-grip`, week: w, day: 2, phase: p.name + deload, title: p.grip.name, sub: "Backyard Grip", rx: p.grip.rx, isSkill: false },
+          { id: `w${w}-d3-clean`, week: w, day: 3, phase: p.name + deload, title: p.clean.name, sub: "Strength & Power", rx: p.clean.rx, isSkill: false },
+          { id: `w${w}-d3-squat`, week: w, day: 3, phase: p.name + deload, title: p.squat.name, sub: "Strength & Power", rx: p.squat.rx, isSkill: false },
+          { id: `w${w}-d4-flow`, week: w, day: 4, phase: p.name + deload, title: p.flow.name, sub: "Academy Flow", rx: p.flow.rx, isSkill: true },
+          { id: `w${w}-d5-skill`, week: w, day: 5, phase: p.name + deload, title: "Obstacle / Skill Work", sub: "Backyard + Lift", rx: p.skill5, isSkill: true },
+          { id: `w${w}-d5-bench`, week: w, day: 5, phase: p.name + deload, title: p.bench.name, sub: "Backyard + Lift", rx: p.bench.rx, isSkill: false },
+          { id: `w${w}-d5-dl`, week: w, day: 5, phase: p.name + deload, title: p.deadlift.name, sub: "Backyard + Lift", rx: p.deadlift.rx, isSkill: false }
+        );
+      }
+      return items;
+    }
+
+    const WORKOUTS = buildWorkouts();
+    let logs = {};
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) logs = JSON.parse(raw);
+      } catch (e) { logs = {}; }
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      showToast("Saved");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1200);
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = Math.ceil((WORLDS_DATE - now) / (1000 * 60 * 60 * 24));
+      document.getElementById("countdown").textContent = `${Math.max(diff, 0)} days to Worlds`;
+    }
+
+    function initFilters() {
+      const weekSel = document.getElementById("filter-week");
+      weekSel.innerHTML = `<option value="all">All Weeks (1–26)</option>`;
+      for (let w = 1; w <= 26; w++) {
+        const opt = document.createElement("option");
+        opt.value = String(w);
+        opt.textContent = `Week ${w}`;
+        if (w === 1) opt.selected = true;
+        weekSel.appendChild(opt);
+      }
+      weekSel.addEventListener("change", renderLog);
+      document.getElementById("filter-status").addEventListener("change", renderLog);
+    }
+
+    function updateEntry(id, field, value) {
+      if (!logs[id]) logs[id] = { status: "Pending", feel: "", date: "", notes: "" };
+      logs[id][field] = value;
+      saveLogs();
+      updateStats();
+      const card = document.querySelector(`.card[data-id="${id}"]`);
+      if (card && field === "status") {
+        card.classList.remove("done", "modified", "skipped");
+        if (value === "Done") card.classList.add("done");
+        else if (value === "Modified") card.classList.add("modified");
+        else if (value === "Skipped") card.classList.add("skipped");
+      }
+    }
+
+    function updateStats() {
+      const weekFilter = document.getElementById("filter-week").value;
+      const scope = weekFilter === "all"
+        ? WORKOUTS
+        : WORKOUTS.filter(item => String(item.week) === weekFilter);
+
+      let completed = 0;
+      let feelSum = 0;
+      let feelCount = 0;
+
+      scope.forEach(item => {
+        const entry = logs[item.id];
+        if (!entry) return;
+        if (entry.status === "Done" || entry.status === "Modified") completed++;
+        if (entry.feel) {
+          feelSum += Number(entry.feel);
+          feelCount++;
+        }
+      });
+
+      document.getElementById("stat-completed").textContent = completed;
+      const rate = scope.length ? ((completed / scope.length) * 100).toFixed(1) : "0.0";
+      document.getElementById("stat-rate").textContent = `${rate}%`;
+      document.getElementById("stat-feel").textContent = feelCount ? (feelSum / feelCount).toFixed(1) : "-";
+    }
+
+    function renderLog() {
+      const weekFilter = document.getElementById("filter-week").value;
+      const statusFilter = document.getElementById("filter-status").value;
+      const container = document.getElementById("cards-container");
+
+      const filtered = WORKOUTS.filter(item => {
+        if (weekFilter !== "all" && String(item.week) !== weekFilter) return false;
+        const st = (logs[item.id] && logs[item.id].status) || "Pending";
+        if (statusFilter !== "all" && st !== statusFilter) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-msg">No sessions match your current filter.</div>`;
+        updateStats();
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const e = logs[item.id] || { status: "Pending", feel: "", date: "", notes: "" };
+        const stClass = e.status === "Done" ? "done" : e.status === "Modified" ? "modified" : e.status === "Skipped" ? "skipped" : "";
+        const skillClass = item.isSkill ? "skill-card" : "";
+        const skillBadge = item.isSkill ? `<span class="badge badge-skill">Skill</span>` : "";
+        const placeholder = item.isSkill ? "e.g. laches, cliffhanger, felt crisp" : "e.g. 225 lbs, felt snappy";
+
+        return `
+          <div class="card ${stClass} ${skillClass}" data-id="${item.id}">
+            <div class="card-top">
+              <div class="badges">
+                <span class="badge badge-day">W${item.week} &bull; Day ${item.day}</span>
+                <span class="badge">${item.phase}</span>
+                ${skillBadge}
+              </div>
+              <span class="badge badge-rx">${item.rx}</span>
+            </div>
+            <div class="card-title">${item.title}</div>
+            <div class="card-sub">${item.sub}</div>
+            <div class="field-grid">
+              <div class="field">
+                <label>Status</label>
+                <select onchange="updateEntry('${item.id}', 'status', this.value)">
+                  ${["Pending", "Done", "Modified", "Skipped"].map(s => `<option value="${s}" ${e.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label>Elbow/Grip Feel</label>
+                <select onchange="updateEntry('${item.id}', 'feel', this.value)">
+                  <option value="" ${e.feel === "" ? "selected" : ""}>-</option>
+                  <option value="1" ${e.feel === "1" ? "selected" : ""}>1 (Sore)</option>
+                  <option value="2" ${e.feel === "2" ? "selected" : ""}>2</option>
+                  <option value="3" ${e.feel === "3" ? "selected" : ""}>3 (OK)</option>
+                  <option value="4" ${e.feel === "4" ? "selected" : ""}>4</option>
+                  <option value="5" ${e.feel === "5" ? "selected" : ""}>5 (Fresh)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Date</label>
+                <input type="date" value="${e.date || ""}" onchange="updateEntry('${item.id}', 'date', this.value)" />
+              </div>
+              <div class="field">
+                <label>${item.isSkill ? "Obstacles / Notes" : "Load (lbs) / Notes"}</label>
+                <input type="text" value="${(e.notes || "").replace(/"/g, '&quot;')}" placeholder="${placeholder}" onchange="updateEntry('${item.id}', 'notes', this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      updateStats();
+    }
+
+    function renderPlan() {
+      const container = document.getElementById("view-plan");
+      container.innerHTML = PHASES.map(p => `
+        <div class="phase-block">
+          <div class="phase-title">${p.name}</div>
+          <div class="phase-meta">Weeks ${p.weeks[0]}–${p.weeks[1]}</div>
+          <ul class="phase-list">
+            <li><span>D1: Skill Work + ${p.ohp.name}</span><strong>${p.skill1} / ${p.ohp.rx}</strong></li>
+            <li><span>D2: Skill Work + ${p.grip.name}</span><strong>${p.skill2} / ${p.grip.rx}</strong></li>
+            <li><span>D3: ${p.clean.name} &amp; ${p.squat.name}</span><strong>${p.clean.rx} / ${p.squat.rx}</strong></li>
+            <li><span>D4: ${p.flow.name}</span><strong>${p.flow.rx}</strong></li>
+            <li><span>D5: Skill Work + ${p.bench.name} &amp; ${p.deadlift.name}</span><strong>${p.skill5} / ${p.bench.rx}, ${p.deadlift.rx}</strong></li>
+          </ul>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".section-view").forEach(el => el.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wnl-2027-tracker-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          logs = JSON.parse(e.target.result);
+          saveLogs();
+          renderLog();
+          showToast("Backup restored");
+        } catch (err) {
+          alert("Invalid backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetData() {
+      if (!confirm("Reset all logged workouts? This cannot be undone.")) return;
+      logs = {};
+      saveLogs();
+      renderLog();
+      showToast("All logs cleared");
+    }
+
+    loadLogs();
+    updateCountdown();
+    initFilters();
+    renderLog();
+    renderPlan();
+  </script>
+</body>
+</html>
