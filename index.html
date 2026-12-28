@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WNL 2027 Tracker</title>
+
+  <!-- PWA & Mobile Native Metadata (Optimized for Android Chrome / Pixel 10 Pro) -->
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WNL 2027" />
+  <meta name="description" content="26-Week Ninja Warrior & Barbell Strength Macrocycle Tracker for WNL Season XII Worlds 2027" />
+
+  <!-- Inline App Icon SVG Data URI -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230F172A'/%3E%3Crect x='16' y='16' width='160' height='160' rx='30' fill='%231E293B' stroke='%2310B981' stroke-width='6'/%3E%3Cpath d='M52 132L76 60L96 108L116 60L140 132' stroke='%2310B981' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slatebg: '#0F172A',
+            cardbg: '#1E293B',
+            emeraldacc: '#10B981',
+            amberacc: '#F59E0B',
+            redacc: '#EF4444',
+            skyacc: '#38BDF8',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Native app polish & safe area handling for Pixel 10 Pro */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      background-color: #0F172A;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    .safe-top {
+      padding-top: max(12px, var(--sat));
+    }
+
+    .safe-bottom {
+      padding-bottom: max(12px, var(--sab));
+    }
+
+    /* Smooth horizontal pill scrolling without scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Crisp dark-mode date picker icon */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85);
+      cursor: pointer;
+    }
+
+    /* Subtle pulse for active week indicator */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .pulse-sky {
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#0F172A] text-[#F8FAFC] min-h-screen flex flex-col">
+
+  <!-- TOP STICKY APP HEADER -->
+  <header class="sticky top-0 z-40 bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-800 safe-top">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#1E293B] border border-[#10B981]/50 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-950/30">
+          <svg class="w-5 h-5 text-[#10B981]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 18L8 6l4 8 4-8 4 12" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base font-extrabold tracking-tight text-[#F8FAFC] leading-tight">WNL 2027 Tracker</h1>
+          <p class="text-[11px] font-medium text-[#38BDF8] leading-tight truncate" id="header-subtitle">Road to Greensboro • Week 1</p>
+        </div>
+      </div>
+
+      <!-- Header Right: Countdown Pill & Settings Gear -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="header-countdown" class="px-2.5 py-1 rounded-full bg-[#1E293B] border border-slate-700 text-[11px] font-semibold text-[#10B981]">
+          --d to Worlds
+        </div>
+        <button id="open-settings-btn" aria-label="Settings & Backup" class="w-9 h-9 rounded-xl bg-[#1E293B] border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-3 pb-28">
+
+    <!-- ==================== TAB 1: WORKOUT & LIFT LOG ==================== -->
+    <section id="tab-log" class="space-y-4">
+      <!-- Top KPI Bar -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Completed</div>
+          <div class="mt-1 text-lg font-extrabold text-[#F8FAFC]" id="kpi-completed">0 / 172</div>
+        </div>
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Rate</div>
+          <div class="mt-1 text-lg font-extrabold text-[#10B981]" id="kpi-rate">0%</div>
+        </div>
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Avg Feel</div>
+          <div class="mt-1 text-lg font-extrabold text-[#38BDF8]" id="kpi-feel">—</div>
+        </div>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-300">Filter Training Log</span>
+          <button id="jump-current-week-btn" class="px-2.5 py-1.5 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold active:scale-95 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Jump to Current Week
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="filter-phase" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Phase</label>
+            <select id="filter-phase" class="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-medium text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+              <option value="all">All Phases (1–6)</option>
+              <option value="1">Phase 1: Base & Tendons</option>
+              <option value="2">Phase 2: Work Capacity</option>
+              <option value="3">Phase 3: Max Strength</option>
+              <option value="4">Phase 4: Regional Sim</option>
+              <option value="5">Phase 5: World Peak</option>
+              <option value="6">Phase 6: Taper & Arrival</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-week" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Week</label>
+            <select id="filter-week" class="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-medium text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+              <option value="all">All Weeks (1–26)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Status Filter Pills -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <button data-status-filter="all" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#38BDF8] text-[#0F172A] shrink-0">All</button>
+          <button data-status-filter="Pending" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0F172A] border border-slate-700 text-slate-300 shrink-0">Pending</button>
+          <button data-status-filter="Done" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0F172A] border border-slate-700 text-[#10B981] shrink-0">Done</button>
+          <button data-status-filter="Modified" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0F172A] border border-slate-700 text-[#F59E0B] shrink-0">Modified</button>
+          <button data-status-filter="Skipped" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0F172A] border border-slate-700 text-[#EF4444] shrink-0">Skipped</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Session Cards List -->
+      <div id="log-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 2: MACROCYCLE OVERVIEW ==================== -->
+    <section id="tab-macro" class="hidden space-y-4">
+      <!-- Countdown Hero Card -->
+      <div class="rounded-2xl bg-gradient-to-br from-[#1E293B] via-[#1E293B] to-[#064E3B]/40 border border-[#10B981]/40 p-4 shadow-lg">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-[#10B981]/20 text-[#10B981] text-[10px] font-bold uppercase tracking-wider">WNL Season XII Worlds</span>
+            <h2 class="text-lg font-extrabold mt-1.5 text-[#F8FAFC]">June 24–29, 2027</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Greensboro Coliseum Complex • Opening Ceremony Jun 23</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="macro-countdown-days" class="text-3xl font-black text-[#10B981] leading-none">--</div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Days Left</div>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-300">
+          <span>Dec 28, 2026 → Jun 23, 2027</span>
+          <span class="font-bold text-[#38BDF8]">26 Weeks • 6 Phases</span>
+        </div>
+      </div>
+
+      <!-- 6 Phase Overview Cards -->
+      <div id="macro-phases-container" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 4-WEEK AMENDED PLAN ==================== -->
+    <section id="tab-4wk" class="hidden space-y-4">
+      <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-[#F8FAFC]">Phase 1: Amended 4-Week Plan</h2>
+          <span class="px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8] text-[10px] font-bold">Dec 28 – Jan 24</span>
+        </div>
+        <p class="text-xs text-slate-300 mt-1.5">
+          Balances shifts at <span class="text-[#F8FAFC] font-semibold">Ninja Obstacle Lifting Academy</span>, your backyard rig, and the 5 core barbell lifts (OHP, Clean, Belt Squat, Bench, Deadlift).
+        </p>
+      </div>
+
+      <!-- Weekly Skeleton Card -->
+      <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">Standard Weekly Skeleton</h3>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 1</span>
+            <span class="text-slate-300 text-right">Academy (Fresh Tech) + OHP</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 2</span>
+            <span class="text-slate-300 text-right">Backyard Rig (Grip Endurance)</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 3</span>
+            <span class="text-slate-300 text-right">Power Clean + Belt Squat (No Laches)</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 4</span>
+            <span class="text-slate-300 text-right">Academy Flow / Pacing (Light Demos)</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 5</span>
+            <span class="text-slate-300 text-right">Backyard Skill + Bench & Deadlift</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F59E0B] shrink-0">Day 6</span>
+            <span class="text-slate-300 text-right">Optional Light Mobility / Footwork (20–30m)</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1">
+            <span class="font-bold text-[#10B981] shrink-0">Day 7</span>
+            <span class="text-slate-300 text-right">Complete Rest (Zero Rig / Zero Barbells)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Week 1–4 Quick Reference Cards -->
+      <div id="four-week-container" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: RULES & RECOVERY ==================== -->
+    <section id="tab-rules" class="hidden space-y-4">
+      <div class="bg-[#1E293B] border border-[#EF4444]/40 rounded-2xl p-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-[#EF4444] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          <h2 class="text-base font-extrabold text-[#F8FAFC]">5 Non-Negotiable Rules</h2>
+        </div>
+        <p class="text-xs text-slate-300 mt-1">
+          Follow these guardrails every week to keep your elbows, pulleys, and CNS fresh through June 2027.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Rule 1 -->
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#38BDF8]/15 text-[#38BDF8] font-extrabold text-sm flex items-center justify-center shrink-0">1</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">Demo Rep Cap (Academy Shifts)</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Coaching demos at <span class="text-[#F8FAFC] font-medium">Ninja Obstacle Lifting Academy</span> count as training load. After a heavy demo shift, cut Day 2 or Day 5 backyard grip volume by 25–30%.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rule 2 -->
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#10B981]/15 text-[#10B981] font-extrabold text-sm flex items-center justify-center shrink-0">2</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">Same-Day Ordering</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Whenever pairing obstacles and barbells (Days 1 & 5), <span class="text-[#F8FAFC] font-medium">always run technical ninja work first</span> while your nervous system and grip are fresh, then lift.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rule 3 -->
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#F59E0B]/15 text-[#F59E0B] font-extrabold text-sm flex items-center justify-center shrink-0">3</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">Use Straps on Heavy Pulls</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Your rig sessions max out your finger flexors. Use lifting straps on heavy top sets of Deadlifts and high-rep pulls to protect grip for actual obstacles.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rule 4 -->
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#38BDF8]/15 text-[#38BDF8] font-extrabold text-sm flex items-center justify-center shrink-0">4</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">48-Hour Elbow Rule</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Never stack two high-impact dynamic swing or lache days back-to-back. Add 2 minutes of rice bucket or band finger-extensor/wrist-extension work after shifts.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rule 5 -->
+        <div class="bg-[#1E293B] border border-[#EF4444]/50 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#EF4444]/15 text-[#EF4444] font-extrabold text-sm flex items-center justify-center shrink-0">5</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">Morning Checkpoints</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Sharp inner-elbow ache or morning finger stiffness lasting <span class="text-[#EF4444] font-semibold">&gt;15 minutes</span> for two consecutive days = <span class="text-[#F8FAFC] font-semibold">mandatory 48-hour break</span> from dynamic laches and heavy grip work.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Pixel 10 Pro Install Guide -->
+      <details class="bg-[#1E293B] border border-slate-700/80 rounded-2xl overflow-hidden group">
+        <summary class="px-4 py-3.5 cursor-pointer flex items-center justify-between text-sm font-bold text-[#38BDF8] list-none select-none">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            How to Install on Pixel 10 Pro
+          </span>
+          <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="px-4 pb-4 pt-1 text-xs text-slate-300 space-y-2 border-t border-slate-700/60">
+          <p>1. Open this file in <strong class="text-[#F8FAFC]">Google Chrome</strong> on your Pixel 10 Pro.</p>
+          <p>2. Tap the <strong class="text-[#F8FAFC]">3-dot menu (⋮)</strong> in the top-right corner.</p>
+          <p>3. Tap <strong class="text-[#F8FAFC]">"Add to Home screen"</strong> or <strong class="text-[#F8FAFC]">"Install app"</strong>.</p>
+          <p>4. Confirm by tapping <strong class="text-[#10B981]">Install</strong>. It will launch full-screen like a native app and store all progress offline in <code class="bg-[#0F172A] px-1 rounded text-[#38BDF8]">localStorage</code>.</p>
+        </div>
+      </details>
+    </section>
+
+  </main>
+
+  <!-- NATIVE ANDROID BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#0F172A]/95 backdrop-blur-md border-t border-slate-800 safe-bottom">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+      <button data-tab="log" class="nav-btn flex flex-col items-center justify-center gap-1 text-[#38BDF8] active:scale-95 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="text-[10px] font-bold">Today/Log</span>
+      </button>
+      <button data-tab="macro" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 active:scale-95 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span class="text-[10px] font-semibold">Macrocycle</span>
+      </button>
+      <button data-tab="4wk" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 active:scale-95 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span class="text-[10px] font-semibold">4-Wk Plan</span>
+      </button>
+      <button data-tab="rules" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 active:scale-95 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span class="text-[10px] font-semibold">Rules</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SETTINGS & BACKUP MODAL -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#1E293B] border border-slate-700 rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-[#F8FAFC]">Settings & Data Backup</h3>
+        <button id="close-settings-btn" class="w-8 h-8 rounded-full bg-[#0F172A] text-slate-300 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        All session statuses, loads, notes, dates, and elbow/grip ratings are saved automatically to this device's offline storage.
+      </p>
+
+      <div class="space-y-2.5">
+        <button id="export-csv-btn" class="w-full py-3 rounded-2xl bg-[#10B981] text-[#0F172A] font-bold text-sm active:scale-98 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Backup (CSV)
+        </button>
+
+        <button id="export-json-btn" class="w-full py-3 rounded-2xl bg-[#0F172A] border border-[#38BDF8]/50 text-[#38BDF8] font-bold text-sm active:scale-98 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Export Backup (JSON)
+        </button>
+
+        <button id="reset-data-btn" class="w-full py-3 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/50 text-[#EF4444] font-bold text-sm active:scale-98 transition">
+          Reset All Tracking Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM RESET CONFIRMATION MODAL (No alert/confirm!) -->
+  <div id="reset-confirm-modal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#1E293B] border border-[#EF4444]/60 rounded-3xl p-5 space-y-4 shadow-2xl text-center">
+      <h4 class="text-base font-extrabold text-[#F8FAFC]">Reset All Data?</h4>
+      <p class="text-xs text-slate-300">This will permanently clear all logged weights, notes, statuses, and elbow/grip ratings on this device. Consider exporting a backup first.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="cancel-reset-btn" class="py-2.5 rounded-xl bg-[#0F172A] border border-slate-700 text-slate-200 text-xs font-bold">Cancel</button>
+        <button id="confirm-reset-btn" class="py-2.5 rounded-xl bg-[#EF4444] text-white text-xs font-bold">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-[#10B981] text-[#0F172A] text-xs font-bold shadow-xl whitespace-nowrap">
+    Saved
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MACROCYCLE METADATA & EXACT 26-WEEK TRAINING DATA (172 SESSIONS TOTAL)
+    // =========================================================================
+    const STORAGE_KEY = 'wnl_2027_tracker_v1';
+    const START_DATE = new Date('2026-12-28T00:00:00');
+    const WORLDS_DATE = new Date('2027-06-24T00:00:00');
+
+    const PHASES = [
+      {
+        id: 1,
+        name: 'Phase 1: Base & Tendons',
+        short: 'Base & Tendons',
+        dates: 'Dec 28 – Jan 24',
+        weeks: '1–4',
+        goal: 'Rebuild tendon durability, clean bar speed, and cap Academy demo fatigue.',
+        barbell: 'Moderate reps (6–10), RPE 6–7. Focus on crisp lockouts & eccentric control.',
+        ninja: 'Open-hand dead hangs, 2–3 obstacle links, full 2–3 min rest. Wk 4 deload.'
+      },
+      {
+        id: 2,
+        name: 'Phase 2: Work Capacity',
+        short: 'Work Capacity',
+        dates: 'Jan 25 – Feb 21',
+        weeks: '5–8',
+        goal: 'Armor muscle, build grip volume/density, and expand leg & back base.',
+        barbell: 'Moderate reps (5–8), RPE 7–7.5. Add load gradually on Cleans, Belt Squat & Pulls.',
+        ninja: 'Repeater hangs (7s/3s), lache ladder, 4-obstacle pacing at ~80%. Wk 8 deload.'
+      },
+      {
+        id: 3,
+        name: 'Phase 3: Max Strength & Power',
+        short: 'Max Strength',
+        dates: 'Feb 22 – Mar 21',
+        weeks: '9–12',
+        goal: 'Peak force output and explosive hip transfer into dynamic laches.',
+        barbell: 'Low reps (3–5), RPE 8–8.5. Heavy Push Press, Peak-Speed Clean, Heavy Top Triples.',
+        ninja: 'Unstable holds (nunchucks, cliffhangers), awkward grip swaps, recovery drills.'
+      },
+      {
+        id: 4,
+        name: 'Phase 4: Regional Specifics & Sim',
+        short: 'Regional Sim',
+        dates: 'Mar 22 – May 2',
+        weeks: '13–18',
+        goal: 'Peak for WNL Regionals window (Apr 2 – May 30) with mock comp runs.',
+        barbell: 'Power maintenance: 3x3 at 80–85%, fast 4x2 Cleans, crisp 3x5 Belt Squat.',
+        ninja: 'Full 6–8 obstacle mock comp runs (1–2 attempts), Stage 1/2/3 pacing. Wk 18 taper.'
+      },
+      {
+        id: 5,
+        name: 'Phase 5: World Peak & Specificity',
+        short: 'World Peak',
+        dates: 'May 3 – Jun 6',
+        weeks: '19–23',
+        goal: 'Transfer strength to high-pressure execution & multi-stage endurance.',
+        barbell: 'CNS priming only: 2x3 OHP/Bench/DL, 3x2 Clean, 2x6 Belt Squat. Zero max PRs.',
+        ninja: 'Precision cues, back-to-back Stage simulations, Wk 23 Final Full World Sim.'
+      },
+      {
+        id: 6,
+        name: 'Phase 6: Taper & Arrival',
+        short: 'Taper & Arrival',
+        dates: 'Jun 7 – Jun 23',
+        weeks: '24–26',
+        goal: 'Shed CNS and grip fatigue while staying snappy for Opening Ceremony Jun 23.',
+        barbell: 'Cut volume 40% (Wk 24) → Final light doubles 60–65% (Wk 25) → Rest (Wk 26).',
+        ninja: 'Short crisp lines, light extensors, 15-min shakeout in Greensboro before Worlds.'
+      }
+    ];
+
+    // Helper to push a session cleanly
+    function buildTrainingData() {
+      const sessions = [];
+      let idCounter = 1;
+      const add = (phase, week, day, type, main, setsReps, isDeload = false) => {
+        sessions.push({
+          id: `s_${week}_${idCounter++}`,
+          phase,
+          week,
+          day,
+          type,
+          main,
+          setsReps,
+          isDeload
+        });
+      };
+
+      // ---- PHASE 1: BASE & TENDONS (Weeks 1–4) ----
+      // Week 1
+      add(1, 1, 'Day 1', 'Academy + OHP', 'Strict OHP', '3x6–8');
+      add(1, 1, 'Day 2', 'Backyard Grip', 'Dead Hangs + 90° Lock-offs', '4x20s / 3x10s');
+      add(1, 1, 'Day 3', 'Strength & Power', 'Power Clean', '4x3');
+      add(1, 1, 'Day 3', 'Strength & Power', 'Belt Squat', '3x10');
+      add(1, 1, 'Day 4', 'Academy Flow', '3–4 Obstacle Links', '4–5 sets');
+      add(1, 1, 'Day 5', 'Backyard + Lift', 'Bench Press', '3x8');
+      add(1, 1, 'Day 5', 'Backyard + Lift', 'Deadlift', '3x5');
+
+      // Week 2
+      add(1, 2, 'Day 1', 'Academy + OHP', 'Strict OHP', '4x5');
+      add(1, 2, 'Day 2', 'Backyard Grip', 'Repeater Hangs (7/3)', '3x6 reps');
+      add(1, 2, 'Day 3', 'Strength & Power', 'Power Clean', '5x2');
+      add(1, 2, 'Day 3', 'Strength & Power', 'Belt Squat', '4x8');
+      add(1, 2, 'Day 4', 'Academy Flow', '3–4 Obstacle Pacing', '5 sets');
+      add(1, 2, 'Day 5', 'Backyard + Lift', 'Bench Press', '4x6');
+      add(1, 2, 'Day 5', 'Backyard + Lift', 'Deadlift', '4x4');
+
+      // Week 3
+      add(1, 3, 'Day 1', 'Academy + OHP', 'Push Press', '4x3–4');
+      add(1, 3, 'Day 2', 'Backyard Grip', '90s Rig Traversal', '3 rounds');
+      add(1, 3, 'Day 3', 'Strength & Power', 'Clean (Power/Full)', '5x2');
+      add(1, 3, 'Day 3', 'Strength & Power', 'Belt Squat', '4x6');
+      add(1, 3, 'Day 4', 'Academy Flow', 'Stage Simulation', '2 runs');
+      add(1, 3, 'Day 5', 'Backyard + Lift', 'Bench Press', '4x5');
+      add(1, 3, 'Day 5', 'Backyard + Lift', 'Deadlift', '3x3');
+
+      // Week 4 (Deload)
+      add(1, 4, 'Day 1', 'Academy + OHP', 'Strict OHP (Deload)', '2x5', true);
+      add(1, 4, 'Day 2', 'Backyard Grip', 'Light Flush & Tissue', 'Half vol', true);
+      add(1, 4, 'Day 3', 'Strength & Power', 'Power Clean (Deload)', '3x2', true);
+      add(1, 4, 'Day 3', 'Strength & Power', 'Belt Squat (Deload)', '2x8', true);
+      add(1, 4, 'Day 4', 'Academy Flow', 'Light Tech Flow', 'Easy', true);
+      add(1, 4, 'Day 5', 'Backyard + Lift', 'Bench Press (Deload)', '2x5', true);
+      add(1, 4, 'Day 5', 'Backyard + Lift', 'Deadlift (Deload)', '2x3', true);
+
+      // ---- PHASE 2: WORK CAPACITY (Weeks 5–8) ----
+      // Week 5
+      add(2, 5, 'Day 1', 'Academy + OHP', 'Strict/Push OHP', '4x5–6');
+      add(2, 5, 'Day 2', 'Backyard Grip', 'Repeater Hangs (7/3)', '3x6 reps');
+      add(2, 5, 'Day 3', 'Strength & Power', 'Power Clean', '5x2');
+      add(2, 5, 'Day 3', 'Strength & Power', 'Belt Squat', '4x8');
+      add(2, 5, 'Day 4', 'Academy Flow', '4-Obstacle Pacing (80%)', '5 sets');
+      add(2, 5, 'Day 5', 'Backyard + Lift', 'Bench Press', '4x6');
+      add(2, 5, 'Day 5', 'Backyard + Lift', 'Deadlift (Speed)', '4x4');
+
+      // Week 6
+      add(2, 6, 'Day 1', 'Academy + OHP', 'Strict/Push OHP', '4x5');
+      add(2, 6, 'Day 2', 'Backyard Grip', 'Repeater Hangs + Lache Ladder', '4x6 reps');
+      add(2, 6, 'Day 3', 'Strength & Power', 'Power Clean (+load)', '5x2');
+      add(2, 6, 'Day 3', 'Strength & Power', 'Belt Squat (+load)', '4x8');
+      add(2, 6, 'Day 4', 'Academy Flow', '4-Obstacle Pacing (80%)', '5–6 sets');
+      add(2, 6, 'Day 5', 'Backyard + Lift', 'Bench Press (+load)', '4x6');
+      add(2, 6, 'Day 5', 'Backyard + Lift', 'Deadlift (Speed) (+load)', '4x4');
+
+      // Week 7
+      add(2, 7, 'Day 1', 'Academy + OHP', 'Push Press', '4x5');
+      add(2, 7, 'Day 2', 'Backyard Grip', '90s Rig Traversal + Repeaters', '3 rounds');
+      add(2, 7, 'Day 3', 'Strength & Power', 'Power Clean (Peak)', '5x2');
+      add(2, 7, 'Day 3', 'Strength & Power', 'Belt Squat (Heavy)', '4x8');
+      add(2, 7, 'Day 4', 'Academy Flow', '4–5 Obstacle Link', '4 sets');
+      add(2, 7, 'Day 5', 'Backyard + Lift', 'Bench Press (Heavy)', '4x5');
+      add(2, 7, 'Day 5', 'Backyard + Lift', 'Deadlift', '4x3–4');
+
+      // Week 8 (Deload)
+      add(2, 8, 'Day 1', 'Academy + OHP', 'Strict OHP', '2x5', true);
+      add(2, 8, 'Day 2', 'Backyard Grip', 'Light Hang Flush', 'Half vol', true);
+      add(2, 8, 'Day 3', 'Strength & Power', 'Power Clean', '3x2', true);
+      add(2, 8, 'Day 3', 'Strength & Power', 'Belt Squat', '2x8', true);
+      add(2, 8, 'Day 4', 'Academy Flow', 'Light Flow & Video', 'Easy', true);
+      add(2, 8, 'Day 5', 'Backyard + Lift', 'Bench Press', '2x5', true);
+      add(2, 8, 'Day 5', 'Backyard + Lift', 'Deadlift', '2x3', true);
+
+      // ---- PHASE 3: MAX STRENGTH & POWER (Weeks 9–12) ----
+      // Week 9
+      add(3, 9, 'Day 1', 'Academy + OHP', 'Push Press', '4x3–4');
+      add(3, 9, 'Day 2', 'Backyard Grip', 'Unstable Hold Transfers', '4–5 sets');
+      add(3, 9, 'Day 3', 'Strength & Power', 'Clean (Peak Speed)', '5x2');
+      add(3, 9, 'Day 3', 'Strength & Power', 'Belt Squat', '4x6');
+      add(3, 9, 'Day 4', 'Academy Flow', 'Awkward Grip Combos', '4 sets');
+      add(3, 9, 'Day 5', 'Backyard + Lift', 'Bench Press', '4x5');
+      add(3, 9, 'Day 5', 'Backyard + Lift', 'Deadlift (Heavy)', '3x3');
+
+      // Week 10
+      add(3, 10, 'Day 1', 'Academy + OHP', 'Push Press', '4x3');
+      add(3, 10, 'Day 2', 'Backyard Grip', 'Nunchuck/Cliffhanger Swaps', '5 sets');
+      add(3, 10, 'Day 3', 'Strength & Power', 'Clean (Peak Speed) (+load)', '5x2');
+      add(3, 10, 'Day 3', 'Strength & Power', 'Belt Squat (+load)', '4x6');
+      add(3, 10, 'Day 4', 'Academy Flow', 'Dynamic Lache Combos', '4–5 sets');
+      add(3, 10, 'Day 5', 'Backyard + Lift', 'Bench Press', '4x4–5');
+      add(3, 10, 'Day 5', 'Backyard + Lift', 'Deadlift (RPE 8)', '3x3');
+
+      // Week 11
+      add(3, 11, 'Day 1', 'Academy + OHP', 'Push Press (Peak)', '4x3');
+      add(3, 11, 'Day 2', 'Backyard Grip', 'Unstable Holds + Recovery Drill', '4 sets');
+      add(3, 11, 'Day 3', 'Strength & Power', 'Clean (Peak)', '5x2');
+      add(3, 11, 'Day 3', 'Strength & Power', 'Belt Squat (Heavy)', '4x5–6');
+      add(3, 11, 'Day 4', 'Academy Flow', 'High-Consequence Links', '3–4 sets');
+      add(3, 11, 'Day 5', 'Backyard + Lift', 'Bench Press (Heavy)', '4x4');
+      add(3, 11, 'Day 5', 'Backyard + Lift', 'Deadlift (Top Triple, RPE 8.5)', '3x3');
+
+      // Week 12 (Deload)
+      add(3, 12, 'Day 1', 'Academy + OHP', 'Strict OHP', '2x4', true);
+      add(3, 12, 'Day 2', 'Backyard Grip', 'Light Grip Work', 'Easy', true);
+      add(3, 12, 'Day 3', 'Strength & Power', 'Power Clean', '3x2', true);
+      add(3, 12, 'Day 3', 'Strength & Power', 'Belt Squat', '2x5', true);
+      add(3, 12, 'Day 4', 'Academy Flow', 'Light Tech / Demo Cap', 'Easy', true);
+      add(3, 12, 'Day 5', 'Backyard + Lift', 'Bench Press', '2x4', true);
+      add(3, 12, 'Day 5', 'Backyard + Lift', 'Deadlift', '2x2', true);
+
+      // ---- PHASE 4: REGIONAL SPECIFICS & SIM (Weeks 13–18) ----
+      for (let w = 13; w <= 17; w++) {
+        add(4, w, 'Day 1', 'Academy + OHP', 'OHP (Power Maint.)', '3x3 (80–85%)');
+        add(4, w, 'Day 2', 'Backyard Grip', 'Stage 2/3 Grip Sim', '3–4 sets');
+        add(4, w, 'Day 3', 'Strength & Power', 'Clean (Fast)', '4x2 (75–80%)');
+        add(4, w, 'Day 3', 'Strength & Power', 'Belt Squat (Crisp)', '3x5');
+        add(4, w, 'Day 4', 'Academy Flow', 'Mock Comp Run (6–8 Obst.)', '1–2 full runs');
+        add(4, w, 'Day 5', 'Backyard + Lift', 'Bench Press (Power Maint.)', '3x3 (80–85%)');
+        add(4, w, 'Day 5', 'Backyard + Lift', 'Deadlift (Crisp)', '3x3 (80–85%)');
+      }
+      // Week 18 (Mini Taper)
+      add(4, 18, 'Day 1', 'Academy + OHP', 'OHP (Light)', '2x3', true);
+      add(4, 18, 'Day 2', 'Backyard Grip', 'Light Precision Drills', 'Easy', true);
+      add(4, 18, 'Day 3', 'Strength & Power', 'Clean', '3x2', true);
+      add(4, 18, 'Day 3', 'Strength & Power', 'Belt Squat', '2x5', true);
+      add(4, 18, 'Day 4', 'Academy Flow', 'Short Flow / Rest', '1 run max', true);
+      add(4, 18, 'Day 5', 'Backyard + Lift', 'Bench Press (Light)', '2x3', true);
+      add(4, 18, 'Day 5', 'Backyard + Lift', 'Deadlift (Light)', '2x2', true);
+
+      // ---- PHASE 5: WORLD PEAK & SPECIFICITY (Weeks 19–23) ----
+      for (let w = 19; w <= 22; w++) {
+        add(5, w, 'Day 1', 'Academy + OHP', 'OHP (CNS Prime)', '2x3');
+        add(5, w, 'Day 2', 'Backyard Grip', 'Precision / Cue Drills', 'Low vol');
+        add(5, w, 'Day 3', 'Strength & Power', 'Power Clean (Crisp)', '3x2');
+        add(5, w, 'Day 3', 'Strength & Power', 'Belt Squat (Maint.)', '2x6');
+        add(5, w, 'Day 4', 'Academy Flow', 'Back-to-Back Stage Sim', '1–2 sims');
+        add(5, w, 'Day 5', 'Backyard + Lift', 'Bench Press (CNS Prime)', '2x3');
+        add(5, w, 'Day 5', 'Backyard + Lift', 'Deadlift (CNS Prime)', '2x3');
+      }
+      // Week 23
+      add(5, 23, 'Day 1', 'Academy + OHP', 'OHP (CNS Prime)', '2x3');
+      add(5, 23, 'Day 2', 'Backyard Grip', 'Precision / Cue Drills', 'Low vol');
+      add(5, 23, 'Day 3', 'Strength & Power', 'Power Clean (Crisp)', '3x2');
+      add(5, 23, 'Day 3', 'Strength & Power', 'Belt Squat (Maint.)', '2x6');
+      add(5, 23, 'Day 4', 'Academy Flow', 'Final Full World Sim', '1 peak sim');
+      add(5, 23, 'Day 5', 'Backyard + Lift', 'Bench Press (CNS Prime)', '2x3');
+      add(5, 23, 'Day 5', 'Backyard + Lift', 'Deadlift (CNS Prime)', '2x3');
+
+      // ---- PHASE 6: TAPER & ARRIVAL (Weeks 24–26) ----
+      // Week 24
+      add(6, 24, 'Day 1', 'Academy + OHP', 'OHP (-40% Vol)', '2x2 (70%)', true);
+      add(6, 24, 'Day 2', 'Backyard Grip', 'Crisp Swings (-40% Vol)', 'Easy', true);
+      add(6, 24, 'Day 3', 'Strength & Power', 'Power Clean (Snappy)', '2x2', true);
+      add(6, 24, 'Day 3', 'Strength & Power', 'Belt Squat (Flush)', '2x4', true);
+      add(6, 24, 'Day 4', 'Academy Flow', 'Short Crisp Line', '2–3 sets', true);
+      add(6, 24, 'Day 5', 'Backyard + Lift', 'Bench Press (-40% Vol)', '2x2 (70%)', true);
+      add(6, 24, 'Day 5', 'Backyard + Lift', 'Deadlift (Final Mod.)', '2x2 (70%)', true);
+
+      // Week 25
+      add(6, 25, 'Day 1', 'Academy + OHP', 'OHP (Final Light)', '2x2 (60–65%)', true);
+      add(6, 25, 'Day 2', 'Backyard Grip', 'Light Extensors & Hangs', '10 min', true);
+      add(6, 25, 'Day 3', 'Strength & Power', 'Power Clean (Final Light)', '2x2 (60%)', true);
+      add(6, 25, 'Day 3', 'Strength & Power', 'Belt Squat (Optional Light)', '1x5', true);
+      add(6, 25, 'Day 4', 'Academy Flow', '2–3 Crisp Attempts', 'Easy', true);
+      add(6, 25, 'Day 5', 'Backyard + Lift', 'Bench Press (Final Light)', '2x2 (60–65%)', true);
+      add(6, 25, 'Day 5', 'Backyard + Lift', 'No Heavy Deadlift', 'Rest/Mob', true);
+
+      // Week 26
+      add(6, 26, 'Day 1', 'Travel / Shakeout', 'Mobility + Band Work', '15–20 min', true);
+      add(6, 26, 'Day 2', 'Shakeout', '15-Min Rig Shakeout', 'Easy swings', true);
+      add(6, 26, 'Day 3', 'Rest / Prep', 'Opening Ceremony Jun 23', 'WNL Worlds', true);
+
+      return sessions;
+    }
+
+    const ALL_SESSIONS = buildTrainingData();
+
+    // Exact 4-week amended quick-reference data
+    const FOUR_WEEK_REF = [
+      {
+        week: 1,
+        title: 'Week 1 • Tendon Re-entry (RPE 6–7)',
+        dates: 'Dec 28 – Jan 3',
+        badge: 'Start',
+        academy: 'Day 1: 2-obstacle links (6–8 sets) + Strict OHP 3x6–8. Day 4: 3–4 obstacle links (4–5 sets).',
+        backyard: 'Day 2: Dead Hangs 4x20s + 90° Lock-offs 3x10s. Day 5: Short hip-drive swings.',
+        strength: 'Day 3: Power Clean 4x3 + Belt Squat 3x10 + core/ankles. Day 5: Bench 3x8 + Deadlift 3x5.'
+      },
+      {
+        week: 2,
+        title: 'Week 2 • Volume & Mechanics (RPE 7)',
+        dates: 'Jan 4 – Jan 10',
+        badge: 'Build',
+        academy: 'Day 1: Power links + Strict OHP 4x5. Day 4: 3–4 obstacle pacing (5 sets, 90s rest).',
+        backyard: 'Day 2: Repeater Hangs (7s/3s) 3x6 reps. Day 5: Graduated lache ladder (stop before form breaks).',
+        strength: 'Day 3: Power Clean 5x2 + Belt Squat 4x8. Day 5: Bench 4x6 + Deadlift 4x4.'
+      },
+      {
+        week: 3,
+        title: 'Week 3 • Density & Instability (RPE 8)',
+        dates: 'Jan 11 – Jan 17',
+        badge: 'Push',
+        academy: 'Day 1: Unstable combos + Push Press 4x3–4. Day 4: Stage Simulation (2 runs).',
+        backyard: 'Day 2: 90s Rig Traversal (3 rounds). Day 5: Awkward grip swaps + film 1 in 3 reps.',
+        strength: 'Day 3: Clean (Power/Full) 5x2 + Belt Squat 4x6. Day 5: Bench 4x5 + Deadlift 3x3.'
+      },
+      {
+        week: 4,
+        title: 'Week 4 • Consolidation & Deload (RPE 6)',
+        dates: 'Jan 18 – Jan 24',
+        badge: 'Deload',
+        academy: 'Day 1: Re-test Wk 1 benchmark + Strict OHP 2x5. Day 4: Light tech flow (shut down early).',
+        backyard: 'Day 2: Light flush & tissue work (half volume). Day 5: Casual precision & footwork.',
+        strength: 'Day 3: Power Clean 3x2 + Belt Squat 2x8. Day 5: Bench 2x5 + Deadlift 2x3.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE, DATE HELPERS & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    let userLogs = {};
+    let currentStatusFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          userLogs = JSON.parse(raw) || {};
+        }
+      } catch (e) {
+        console.warn('Could not load localStorage:', e);
+        userLogs = {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userLogs));
+      } catch (e) {
+        console.warn('Could not save localStorage:', e);
+      }
+    }
+
+    function getCurrentTrainingWeek() {
+      const now = new Date();
+      const diffMs = now - START_DATE;
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const wk = Math.floor(diffDays / 7) + 1;
+      return Math.min(26, Math.max(1, wk));
+    }
+
+    function getDaysToWorlds() {
+      const now = new Date();
+      const diffMs = WORLDS_DATE - now;
+      return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+    }
+
+    function showToast(msg, color = '#10B981') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.backgroundColor = color;
+      toast.style.color = color === '#EF4444' ? '#FFFFFF' : '#0F172A';
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 1800);
+    }
+
+    // =========================================================================
+    // 3. KPI CALCULATIONS
+    // =========================================================================
+    function updateKPIs() {
+      const total = ALL_SESSIONS.length; // 172 exact sessions
+      let completed = 0;
+      let feelSum = 0;
+      let feelCount = 0;
+
+      ALL_SESSIONS.forEach(s => {
+        const entry = userLogs[s.id];
+        if (!entry) return;
+        if (entry.status === 'Done' || entry.status === 'Modified') {
+          completed++;
+        }
+        if (entry.feel >= 1 && entry.feel <= 5) {
+          feelSum += Number(entry.feel);
+          feelCount++;
+        }
+      });
+
+      const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+      const avgFeel = feelCount > 0 ? (feelSum / feelCount).toFixed(1) : '—';
+
+      document.getElementById('kpi-completed').textContent = `${completed} / ${total}`;
+      document.getElementById('kpi-rate').textContent = `${rate}%`;
+      document.getElementById('kpi-feel').textContent = feelCount > 0 ? `${avgFeel} / 5` : '—';
+    }
+
+    // =========================================================================
+    // 4. RENDERING: TAB 1 (WORKOUT & LIFT LOG)
+    // =========================================================================
+    function populateWeekDropdown() {
+      const weekSelect = document.getElementById('filter-week');
+      for (let w = 1; w <= 26; w++) {
+        const opt = document.createElement('option');
+        opt.value = w;
+        const isDeloadWeek = [4, 8, 12, 18, 24, 25, 26].includes(w);
+        opt.textContent = `Week ${w}${isDeloadWeek ? ' (Deload/Taper)' : ''}`;
+        weekSelect.appendChild(opt);
+      }
+    }
+
+    function getStatusBadgeClasses(status) {
+      switch (status) {
+        case 'Done': return 'border-[#10B981]/60 bg-[#10B981]/10';
+        case 'Modified': return 'border-[#F59E0B]/60 bg-[#F59E0B]/10';
+        case 'Skipped': return 'border-[#EF4444]/60 bg-[#EF4444]/10';
+        default: return 'border-slate-700/80 bg-[#1E293B]';
+      }
+    }
+
+    function renderLog() {
+      const container = document.getElementById('log-container');
+      const phaseFilter = document.getElementById('filter-phase').value;
+      const weekFilter = document.getElementById('filter-week').value;
+      const currentWeek = getCurrentTrainingWeek();
+
+      const filtered = ALL_SESSIONS.filter(s => {
+        if (phaseFilter !== 'all' && s.phase !== Number(phaseFilter)) return false;
+        if (weekFilter !== 'all' && s.week !== Number(weekFilter)) return false;
+        const status = (userLogs[s.id] && userLogs[s.id].status) || 'Pending';
+        if (currentStatusFilter !== 'all' && status !== currentStatusFilter) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-8 text-center">
+            <p class="text-sm font-bold text-slate-300">No sessions match your filters.</p>
+            <p class="text-xs text-slate-400 mt-1">Try switching Phase, Week, or Status to "All".</p>
+          </div>`;
+        return;
+      }
+
+      // Group by Week
+      const byWeek = new Map();
+      filtered.forEach(s => {
+        if (!byWeek.has(s.week)) byWeek.set(s.week, []);
+        byWeek.get(s.week).push(s);
+      });
+
+      let html = '';
+      byWeek.forEach((sessions, weekNum) => {
+        const phaseObj = PHASES.find(p => p.id === sessions[0].phase);
+        const isCurrent = weekNum === currentWeek;
+        const isDeload = sessions.some(s => s.isDeload);
+
+        html += `
+          <div id="week-group-${weekNum}" class="space-y-2.5">
+            <div class="flex items-center justify-between px-1 pt-1">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-extrabold text-[#F8FAFC]">Week ${weekNum}</h3>
+                ${isCurrent ? `<span class="px-2 py-0.5 rounded-full bg-[#38BDF8]/20 text-[#38BDF8] text-[10px] font-bold pulse-sky">Current</span>` : ''}
+                ${isDeload ? `<span class="px-2 py-0.5 rounded-full bg-[#F59E0B]/20 text-[#F59E0B] text-[10px] font-bold">Deload / Taper</span>` : ''}
+              </div>
+              <span class="text-[11px] font-semibold text-slate-400">${phaseObj ? phaseObj.short : ''}</span>
+            </div>
+            <div class="space-y-2.5">
+        `;
+
+        sessions.forEach(s => {
+          const entry = userLogs[s.id] || { status: 'Pending', load: '', date: '', feel: 0 };
+          const status = entry.status || 'Pending';
+          const cardBorder = getStatusBadgeClasses(status);
+
+          html += `
+            <article data-session-id="${s.id}" class="session-card rounded-2xl border p-3.5 transition ${cardBorder}">
+              <!-- Top Row: Day Badge + Type + Main Lift -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-lg bg-[#0F172A] border border-slate-700 text-[10px] font-bold text-[#38BDF8]">${s.day}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">${s.type}</span>
+                  </div>
+                  <h4 class="text-sm font-bold text-[#F8FAFC] mt-1 leading-snug">${s.main}</h4>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-[#0F172A] border border-slate-700 text-xs font-extrabold text-[#10B981] shrink-0">${s.setsReps}</span>
+              </div>
+
+              <!-- Inputs Grid: Date & Load/Notes -->
+              <div class="grid grid-cols-5 gap-2 mt-3">
+                <div class="col-span-2">
+                  <label class="block text-[9px] uppercase tracking-wider text-slate-400 mb-0.5">Date</label>
+                  <input type="date" data-field="date" data-id="${s.id}" value="${entry.date || ''}"
+                    class="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-2 py-1.5 text-[11px] text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]" />
+                </div>
+                <div class="col-span-3">
+                  <label class="block text-[9px] uppercase tracking-wider text-slate-400 mb-0.5">Load (lbs) / Notes</label>
+                  <input type="text" data-field="load" data-id="${s.id}" value="${(entry.load || '').replace(/"/g, '&quot;')}" placeholder="e.g. 225 lbs, felt snappy"
+                    class="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] text-[#F8FAFC] placeholder-slate-500 focus:outline-none focus:border-[#38BDF8]" />
+                </div>
+              </div>
+
+              <!-- Elbow/Grip Feel (1-5 Tap Buttons) -->
+              <div class="mt-2.5 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Elbow / Grip Feel</span>
+                <div class="flex items-center gap-1">
+                  ${[1, 2, 3, 4, 5].map(num => {
+                    const active = Number(entry.feel) === num;
+                    let activeStyle = 'bg-[#38BDF8] text-[#0F172A] border-[#38BDF8]';
+                    if (num <= 2 && active) activeStyle = 'bg-[#EF4444] text-white border-[#EF4444]';
+                    if (num === 3 && active) activeStyle = 'bg-[#F59E0B] text-[#0F172A] border-[#F59E0B]';
+                    if (num >= 4 && active) activeStyle = 'bg-[#10B981] text-[#0F172A] border-[#10B981]';
+                    return `<button type="button" data-feel="${num}" data-id="${s.id}" class="feel-btn w-7 h-7 rounded-lg text-[11px] font-extrabold border transition active:scale-90 ${active ? activeStyle : 'bg-[#0F172A] border-slate-700 text-slate-300'}">${num}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Status Toggle Pills -->
+              <div class="grid grid-cols-4 gap-1.5 mt-2.5">
+                ${['Pending', 'Done', 'Modified', 'Skipped'].map(st => {
+                  const isActive = status === st;
+                  let cls = 'bg-[#0F172A] border-slate-700 text-slate-400';
+                  if (isActive && st === 'Pending') cls = 'bg-slate-600 border-slate-500 text-white';
+                  if (isActive && st === 'Done') cls = 'bg-[#10B981] border-[#10B981] text-[#0F172A]';
+                  if (isActive && st === 'Modified') cls = 'bg-[#F59E0B] border-[#F59E0B] text-[#0F172A]';
+                  if (isActive && st === 'Skipped') cls = 'bg-[#EF4444] border-[#EF4444] text-white';
+                  return `<button type="button" data-status="${st}" data-id="${s.id}" class="status-btn py-1.5 rounded-xl border text-[11px] font-bold transition active:scale-95 ${cls}">${st}</button>`;
+                }).join('')}
+              </div>
+            </article>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 5. RENDERING: TAB 2 (MACROCYCLE) & TAB 3 (4-WEEK PLAN)
+    // =========================================================================
+    function renderMacrocycle() {
+      const container = document.getElementById('macro-phases-container');
+      const currentWeek = getCurrentTrainingWeek();
+
+      container.innerHTML = PHASES.map(p => {
+        const [startW, endW] = p.weeks.split('–').map(Number);
+        const isActive = currentWeek >= startW && currentWeek <= endW;
+        return `
+          <div class="rounded-2xl border p-4 ${isActive ? 'bg-[#1E293B] border-[#38BDF8]' : 'bg-[#1E293B] border-slate-700/80'}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-extrabold text-[#F8FAFC]">${p.name}</h3>
+                  ${isActive ? `<span class="px-2 py-0.5 rounded-full bg-[#38BDF8]/20 text-[#38BDF8] text-[9px] font-bold uppercase">Active</span>` : ''}
+                </div>
+                <p class="text-[11px] font-medium text-[#10B981] mt-0.5">${p.dates} • Weeks ${p.weeks}</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">${p.goal}</p>
+            <div class="mt-3 pt-2.5 border-t border-slate-700/60 space-y-1.5 text-[11px]">
+              <div><span class="font-bold text-[#F8FAFC]">Barbell:</span> <span class="text-slate-300">${p.barbell}</span></div>
+              <div><span class="font-bold text-[#F8FAFC]">Ninja / Rig:</span> <span class="text-slate-300">${p.ninja}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFourWeekPlan() {
+      const container = document.getElementById('four-week-container');
+      container.innerHTML = FOUR_WEEK_REF.map(w => {
+        const isDeload = w.badge === 'Deload';
+        return `
+          <div class="rounded-2xl bg-[#1E293B] border ${isDeload ? 'border-[#F59E0B]/60' : 'border-slate-700/80'} p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-[#F8FAFC]">${w.title}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isDeload ? 'bg-[#F59E0B]/20 text-[#F59E0B]' : 'bg-[#10B981]/20 text-[#10B981]'}">${w.badge}</span>
+            </div>
+            <p class="text-[11px] text-[#38BDF8] font-medium">${w.dates}</p>
+            <div class="space-y-1.5 text-xs pt-1 text-slate-300">
+              <p><strong class="text-[#F8FAFC]">Academy:</strong> ${w.academy}</p>
+              <p><strong class="text-[#F8FAFC]">Backyard:</strong> ${w.backyard}</p>
+              <p><strong class="text-[#F8FAFC]">Strength:</strong> ${w.strength}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & EXPORTS (JSON / CSV)
+    // =========================================================================
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = {
+        app: 'WNL 2027 Tracker',
+        exportedAt: new Date().toISOString(),
+        logs: userLogs
+      };
+      downloadFile(JSON.stringify(payload, null, 2), 'wnl_2027_backup.json', 'application/json');
+      showToast('JSON backup downloaded');
+    }
+
+    function exportCSV() {
+      const headers = ['Phase', 'Week', 'Day', 'Session Type', 'Main Lift / Drill', 'Sets x Reps', 'Status', 'Date', 'Load / Notes', 'Elbow/Grip Feel'];
+      const rows = ALL_SESSIONS.map(s => {
+        const e = userLogs[s.id] || {};
+        return [
+          `Phase ${s.phase}`,
+          `Week ${s.week}`,
+          s.day,
+          s.type,
+          s.main,
+          s.setsReps,
+          e.status || 'Pending',
+          e.date || '',
+          e.load || '',
+          e.feel || ''
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+      const csv = [headers.join(','), ...rows].join('\n');
+      downloadFile(csv, 'wnl_2027_log.csv', 'text/csv;charset=utf-8;');
+      showToast('CSV backup downloaded');
+    }
+
+    function setupEvents() {
+      // Bottom Nav Tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          ['log', 'macro', '4wk', 'rules'].forEach(t => {
+            document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+          });
+          document.querySelectorAll('.nav-btn').forEach(b => {
+            const active = b.dataset.tab === tab;
+            b.classList.toggle('text-[#38BDF8]', active);
+            b.classList.toggle('text-slate-400', !active);
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Filters
+      document.getElementById('filter-phase').addEventListener('change', renderLog);
+      document.getElementById('filter-week').addEventListener('change', renderLog);
+
+      document.querySelectorAll('.status-filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          currentStatusFilter = pill.dataset.statusFilter;
+          document.querySelectorAll('.status-filter-pill').forEach(p => {
+            const active = p.dataset.statusFilter === currentStatusFilter;
+            p.classList.toggle('bg-[#38BDF8]', active);
+            p.classList.toggle('text-[#0F172A]', active);
+            p.classList.toggle('bg-[#0F172A]', !active);
+          });
+          renderLog();
+        });
+      });
+
+      // Jump to Current Week
+      document.getElementById('jump-current-week-btn').addEventListener('click', () => {
+        const wk = getCurrentTrainingWeek();
+        document.getElementById('filter-phase').value = 'all';
+        document.getElementById('filter-week').value = String(wk);
+        currentStatusFilter = 'all';
+        document.querySelectorAll('.status-filter-pill').forEach(p => {
+          const active = p.dataset.statusFilter === 'all';
+          p.classList.toggle('bg-[#38BDF8]', active);
+          p.classList.toggle('text-[#0F172A]', active);
+          p.classList.toggle('bg-[#0F172A]', !active);
+        });
+        renderLog();
+        showToast(`Jumped to Week ${wk}`, '#38BDF8');
+      });
+
+      // Event Delegation for Session Cards
+      const logContainer = document.getElementById('log-container');
+
+      logContainer.addEventListener('click', e => {
+        const statusBtn = e.target.closest('.status-btn');
+        if (statusBtn) {
+          const id = statusBtn.dataset.id;
+          const st = statusBtn.dataset.status;
+          if (!userLogs[id]) userLogs[id] = {};
+          userLogs[id].status = st;
+          if (st === 'Done' && !userLogs[id].date) {
+            userLogs[id].date = new Date().toISOString().split('T')[0];
+          }
+          saveState();
+          updateKPIs();
+          renderLog();
+          if (st === 'Done') showToast('Marked Done!', '#10B981');
+          return;
+        }
+
+        const feelBtn = e.target.closest('.feel-btn');
+        if (feelBtn) {
+          const id = feelBtn.dataset.id;
+          const feel = Number(feelBtn.dataset.feel);
+          if (!userLogs[id]) userLogs[id] = { status: 'Pending' };
+          userLogs[id].feel = userLogs[id].feel === feel ? 0 : feel;
+          saveState();
+          updateKPIs();
+          renderLog();
+          return;
+        }
+      });
+
+      logContainer.addEventListener('change', e => {
+        const field = e.target.dataset.field;
+        const id = e.target.dataset.id;
+        if (!field || !id) return;
+        if (!userLogs[id]) userLogs[id] = { status: 'Pending' };
+        userLogs[id][field] = e.target.value;
+        saveState();
+      });
+
+      logContainer.addEventListener('input', e => {
+        const field = e.target.dataset.field;
+        const id = e.target.dataset.id;
+        if (field === 'load' && id) {
+          if (!userLogs[id]) userLogs[id] = { status: 'Pending' };
+          userLogs[id].load = e.target.value;
+          saveState();
+        }
+      });
+
+      // Settings Modal
+      const settingsModal = document.getElementById('settings-modal');
+      const resetModal = document.getElementById('reset-confirm-modal');
+
+      document.getElementById('open-settings-btn').addEventListener('click', () => settingsModal.classList.remove('hidden'));
+      document.getElementById('close-settings-btn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+      settingsModal.addEventListener('click', e => {
+        if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
+      document.getElementById('export-json-btn').addEventListener('click', exportJSON);
+
+      document.getElementById('reset-data-btn').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+        resetModal.classList.remove('hidden');
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', () => resetModal.classList.add('hidden'));
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        userLogs = {};
+        saveState();
+        updateKPIs();
+        renderLog();
+        resetModal.classList.add('hidden');
+        showToast('All data reset', '#EF4444');
+      });
+    }
+
+    // =========================================================================
+    // 7. APP INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      populateWeekDropdown();
+
+      const currentWk = getCurrentTrainingWeek();
+      const daysLeft = getDaysToWorlds();
+      document.getElementById('header-subtitle').textContent = `Road to Greensboro • Week ${currentWk}`;
+      document.getElementById('header-countdown').textContent = `${daysLeft}d to Worlds`;
+      document.getElementById('macro-countdown-days').textContent = daysLeft;
+
+      // Default to Current Week for a crisp native "Today" feel
+      document.getElementById('filter-week').value = String(currentWk);
+
+      updateKPIs();
+      renderLog();
+      renderMacrocycle();
+      renderFourWeekPlan();
+      setupEvents();
+    });
+  </script>
+</body>
+</html>
