@@ -1,0 +1,346 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WNL 2027 Tracker</title>
+
+  <!-- PWA & Mobile Native Metadata (Optimized for Android Chrome / Pixel 10 Pro) -->
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WNL 2027" />
+  <meta name="description" content="26-Week Ninja Warrior & Barbell Strength Macrocycle Tracker for WNL Season XII Worlds 2027" />
+
+  <!-- Inline App Icon SVG Data URI -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230F172A'/%3E%3Crect x='16' y='16' width='160' height='160' rx='30' fill='%231E293B' stroke='%2310B981' stroke-width='6'/%3E%3Cpath d='M52 132L76 60L96 108L116 60L140 132' stroke='%2310B981' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slatebg: '#0F172A',
+            cardbg: '#1E293B',
+            emeraldacc: '#10B981',
+            amberacc: '#F59E0B',
+            redacc: '#EF4444',
+            skyacc: '#38BDF8',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Native app polish & safe area handling for Pixel 10 Pro */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      background-color: #0F172A;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    .safe-top {
+      padding-top: max(12px, var(--sat));
+    }
+
+    .safe-bottom {
+      padding-bottom: max(12px, var(--sab));
+    }
+
+    /* Smooth horizontal pill scrolling without scrollbars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Crisp dark-mode date picker icon */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85);
+      cursor: pointer;
+    }
+
+    /* Subtle pulse for active week indicator */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+    .pulse-sky {
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#0F172A] text-[#F8FAFC] min-h-screen flex flex-col">
+
+  <!-- TOP STICKY APP HEADER -->
+  <header class="sticky top-0 z-40 bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-800 safe-top">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#1E293B] border border-[#10B981]/50 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-950/30">
+          <svg class="w-5 h-5 text-[#10B981]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 18L8 6l4 8 4-8 4 12" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base font-extrabold tracking-tight text-[#F8FAFC] leading-tight">WNL 2027 Tracker</h1>
+          <p class="text-[11px] font-medium text-[#38BDF8] leading-tight truncate" id="header-subtitle">Road to Greensboro • Week 1</p>
+        </div>
+      </div>
+
+      <!-- Header Right: Countdown Pill & Settings Gear -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="header-countdown" class="px-2.5 py-1 rounded-full bg-[#1E293B] border border-slate-700 text-[11px] font-semibold text-[#10B981]">
+          --d to Worlds
+        </div>
+        <button id="open-settings-btn" aria-label="Settings & Backup" class="w-9 h-9 rounded-xl bg-[#1E293B] border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-3 pb-28">
+
+    <!-- ==================== TAB 1: WORKOUT & LIFT LOG ==================== -->
+    <section id="tab-log" class="space-y-4">
+      <!-- Top KPI Bar -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Completed</div>
+          <div class="mt-1 text-lg font-extrabold text-[#F8FAFC]" id="kpi-completed">0 / 172</div>
+        </div>
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Rate</div>
+          <div class="mt-1 text-lg font-extrabold text-[#10B981]" id="kpi-rate">0%</div>
+        </div>
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-3 text-center shadow-sm">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Avg Feel</div>
+          <div class="mt-1 text-lg font-extrabold text-[#38BDF8]" id="kpi-feel">—</div>
+        </div>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-slate-300">Filter Training Log</span>
+          <button id="jump-current-week-btn" class="px-2.5 py-1.5 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-bold active:scale-95 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Jump to Current Week
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="filter-phase" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Phase</label>
+            <select id="filter-phase" class="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-medium text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+              <option value="all">All Phases (1–6)</option>
+              <option value="1">Phase 1: Base & Tendons</option>
+              <option value="2">Phase 2: Work Capacity</option>
+              <option value="3">Phase 3: Max Strength</option>
+              <option value="4">Phase 4: Regional Sim</option>
+              <option value="5">Phase 5: World Peak</option>
+              <option value="6">Phase 6: Taper & Arrival</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-week" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Week</label>
+            <select id="filter-week" class="w-full bg-[#0F172A] border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-medium text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]">
+              <option value="all">All Weeks (1–26)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Status Filter Pills -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <button data-status-filter="all" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#38BDF8] text-[#0F172A] shrink-0">All</button>
+          <button data-status-filter="Pending" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0F172A] border border-slate-700 text-slate-300 shrink-0">Pending</button>
+          <button data-status-filter="Done" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0F172A] border border-slate-700 text-[#10B981] shrink-0">Done</button>
+          <button data-status-filter="Modified" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0F172A] border border-slate-700 text-[#F59E0B] shrink-0">Modified</button>
+          <button data-status-filter="Skipped" class="status-filter-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-[#0F172A] border border-slate-700 text-[#EF4444] shrink-0">Skipped</button>
+        </div>
+      </div>
+
+      <!-- Dynamic Session Cards List -->
+      <div id="log-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 2: MACROCYCLE OVERVIEW ==================== -->
+    <section id="tab-macro" class="hidden space-y-4">
+      <!-- Countdown Hero Card -->
+      <div class="rounded-2xl bg-gradient-to-br from-[#1E293B] via-[#1E293B] to-[#064E3B]/40 border border-[#10B981]/40 p-4 shadow-lg">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-[#10B981]/20 text-[#10B981] text-[10px] font-bold uppercase tracking-wider">WNL Season XII Worlds</span>
+            <h2 class="text-lg font-extrabold mt-1.5 text-[#F8FAFC]">June 24–29, 2027</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Greensboro Coliseum Complex • Opening Ceremony Jun 23</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="macro-countdown-days" class="text-3xl font-black text-[#10B981] leading-none">--</div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Days Left</div>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-700/70 flex items-center justify-between text-xs text-slate-300">
+          <span>Dec 28, 2026 → Jun 23, 2027</span>
+          <span class="font-bold text-[#38BDF8]">26 Weeks • 6 Phases</span>
+        </div>
+      </div>
+
+      <!-- 6 Phase Overview Cards -->
+      <div id="macro-phases-container" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 4-WEEK AMENDED PLAN ==================== -->
+    <section id="tab-4wk" class="hidden space-y-4">
+      <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-[#F8FAFC]">Phase 1: Amended 4-Week Plan</h2>
+          <span class="px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8] text-[10px] font-bold">Dec 28 – Jan 24</span>
+        </div>
+        <p class="text-xs text-slate-300 mt-1.5">
+          Balances shifts at <span class="text-[#F8FAFC] font-semibold">Ninja Obstacle Lifting Academy</span>, your backyard rig, and the 5 core barbell lifts (OHP, Clean, Belt Squat, Bench, Deadlift).
+        </p>
+      </div>
+
+      <!-- Weekly Skeleton Card -->
+      <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#38BDF8]">Standard Weekly Skeleton</h3>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 1</span>
+            <span class="text-slate-300 text-right">Academy (Fresh Tech) + OHP</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 2</span>
+            <span class="text-slate-300 text-right">Backyard Rig (Grip Endurance)</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 3</span>
+            <span class="text-slate-300 text-right">Power Clean + Belt Squat (No Laches)</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 4</span>
+            <span class="text-slate-300 text-right">Academy Flow / Pacing (Light Demos)</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F8FAFC] shrink-0">Day 5</span>
+            <span class="text-slate-300 text-right">Backyard Skill + Bench & Deadlift</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1 border-b border-slate-700/60">
+            <span class="font-bold text-[#F59E0B] shrink-0">Day 6</span>
+            <span class="text-slate-300 text-right">Optional Light Mobility / Footwork (20–30m)</span>
+          </div>
+          <div class="flex justify-between gap-2 py-1">
+            <span class="font-bold text-[#10B981] shrink-0">Day 7</span>
+            <span class="text-slate-300 text-right">Complete Rest (Zero Rig / Zero Barbells)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Week 1–4 Quick Reference Cards -->
+      <div id="four-week-container" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: RULES & RECOVERY ==================== -->
+    <section id="tab-rules" class="hidden space-y-4">
+      <div class="bg-[#1E293B] border border-[#EF4444]/40 rounded-2xl p-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-[#EF4444] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          <h2 class="text-base font-extrabold text-[#F8FAFC]">5 Non-Negotiable Rules</h2>
+        </div>
+        <p class="text-xs text-slate-300 mt-1">
+          Follow these guardrails every week to keep your elbows, pulleys, and CNS fresh through June 2027.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Rule 1 -->
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#38BDF8]/15 text-[#38BDF8] font-extrabold text-sm flex items-center justify-center shrink-0">1</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">Demo Rep Cap (Academy Shifts)</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Coaching demos at <span class="text-[#F8FAFC] font-medium">Ninja Obstacle Lifting Academy</span> count as training load. After a heavy demo shift, cut Day 2 or Day 5 backyard grip volume by 25–30%.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rule 2 -->
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#10B981]/15 text-[#10B981] font-extrabold text-sm flex items-center justify-center shrink-0">2</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">Same-Day Ordering</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Whenever pairing obstacles and barbells (Days 1 & 5), <span class="text-[#F8FAFC] font-medium">always run technical ninja work first</span> while your nervous system and grip are fresh, then lift.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rule 3 -->
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#F59E0B]/15 text-[#F59E0B] font-extrabold text-sm flex items-center justify-center shrink-0">3</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">Use Straps on Heavy Pulls</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Your rig sessions max out your finger flexors. Use lifting straps on heavy top sets of Deadlifts and high-rep pulls to protect grip for actual obstacles.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rule 4 -->
+        <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#38BDF8]/15 text-[#38BDF8] font-extrabold text-sm flex items-center justify-center shrink-0">4</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">48-Hour Elbow Rule</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Never stack two high-impact dynamic swing or lache days back-to-back. Add 2 minutes of rice bucket or band finger-extensor/wrist-extension work after shifts.
+            </p>
+          </div>
+        </div>
+
+        <!-- Rule 5 -->
+        <div class="bg-[#1E293B] border border-[#EF4444]/50 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-[#EF4444]/15 text-[#EF4444] font-extrabold text-sm flex items-center justify-center shrink-0">5</div>
+          <div>
+            <h3 class="text-sm font-bold text-[#F8FAFC]">Morning Checkpoints</h3>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              Sharp inner-elbow ache or morning finger stiffness lasting <span class="text-[#EF4444] font-semibold">&gt;15 minutes</span> for two consecutive days = <span class="text-[#F8FAFC] font-semibold">mandatory 48-hour break</span> from dynamic laches and heavy grip work.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Pixel 10 Pro Install Guide -->
+      <details class="bg-[#1E293B] border border-slate-700/80 rounded-2xl overflow-hidden group">
+        <summary class="px-4 py-3.5 cursor-pointer flex items-center justify-between text-sm font-bold text-[#38BDF8] list-none select-none">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            How to Install on Pixel 10 Pro
+          </span>
+          <svg
