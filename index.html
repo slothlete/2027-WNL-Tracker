@@ -213,8 +213,30 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+      margin-bottom: 10px;
+    }
+    .jump-row {
       margin-bottom: 14px;
     }
+    .btn-jump {
+      width: 100%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-jump:active {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
     select, input[type="text"], input[type="date"] {
       width: 100%;
       background: var(--surface);
@@ -300,8 +322,10 @@
       color: var(--muted);
     }
     .badge-day { background: var(--accent-soft); color: var(--accent); }
+    .badge-ninja { background: var(--green-soft); color: var(--green); }
+    .badge-lift { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
     .badge-skill { background: var(--purple-soft); color: var(--purple); }
-    .badge-rx { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; }
+    .badge-rx { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
 
     .card-title {
       font-size: 1.05rem;
@@ -414,7 +438,6 @@
 
     <!-- LOG VIEW -->
     <div id="view-log" class="view active">
-      <!-- Original-style Dashboard Hero -->
       <div class="hero-card">
         <div class="ring-wrap">
           <svg viewBox="0 0 80 80">
@@ -429,7 +452,7 @@
         </div>
         <div class="hero-info">
           <div class="phase-tag" id="heroPhaseTag">Phase 1: Base & Tendons</div>
-          <div class="hero-title" id="heroTitle">Week 1 — Comeback & Volume</div>
+          <div class="hero-title" id="heroTitle">Week 1 — Tendon Re-Entry</div>
           <div class="hero-sub" id="heroSub">Backyard Rig + Ninja Obstacle Lifting Academy</div>
         </div>
       </div>
@@ -467,16 +490,19 @@
           <option value="Skipped">Skipped</option>
         </select>
       </div>
+      <div class="jump-row">
+        <button class="btn-jump" id="jumpCurrentWeekBtn">↳ Jump to Current Week</button>
+      </div>
 
-      <!-- Strength & Sessions -->
+      <!-- Daily Sessions (Ninja + Lifts) -->
       <div class="section-head">
-        <h2>Strength & Sessions</h2>
+        <h2>Weekly Sessions (Ninja + Lifts)</h2>
       </div>
       <div id="sessionsList"></div>
 
       <!-- Obstacle Skills Section -->
       <div class="section-head">
-        <h2>Obstacle Skills Log</h2>
+        <h2>Custom Obstacle Skills</h2>
         <button class="btn" id="toggleAddSkillBtn">+ Add Skill</button>
       </div>
 
@@ -498,7 +524,7 @@
     <div id="view-plan" class="view">
       <div class="info-card">
         <h3>Phase 1: Base & Tendons (Weeks 1–8)</h3>
-        <p>Rebuild grip durability, elbow tendon tolerance, and baseline strength. Focus on clean strict OHP, dead hangs, 90° lock-offs, power cleans, belt squats, bench, and deadlift volume.</p>
+        <p><strong>Block A (W1–W4):</strong> W1 Tendon Re-Entry → W2 Volume Build → W3 Density & Progression → W4 Deload. Focus on dead hangs, 90° lock-offs, sub-max laches, technical obstacle links, and strict barbell base.</p>
       </div>
       <div class="info-card">
         <h3>Phase 2: Strength & Power (Weeks 9–15)</h3>
@@ -517,19 +543,20 @@
     <!-- RULES VIEW -->
     <div id="view-rules" class="view">
       <div class="info-card">
-        <h3>Autoregulation & Elbow/Grip Feel</h3>
+        <h3>Recovery & Protection Rules</h3>
+        <ul>
+          <li><strong>48-Hour Elbow Rule:</strong> Leave 48 hours between heavy dynamic hanging/lache sessions if elbows feel tight.</li>
+          <li><strong>Cap Demo Reps:</strong> While working shifts at Ninja Obstacle Lifting Academy, keep demonstration reps low and crisp to save skin and tendons.</li>
+          <li><strong>Straps on Heavy Pulls:</strong> Use lifting straps on heavy Deadlifts and Power Cleans so your grip stays fresh for obstacle-specific training.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>Autoregulation Feel Scale</h3>
         <ul>
           <li><strong>5 (Fresh):</strong> Full send — hit prescribed sets/reps and obstacle links.</li>
           <li><strong>3–4 (OK):</strong> Stick to the plan, keep transitions crisp.</li>
           <li><strong>2 (Tight/Sore):</strong> Cut 1 working set or drop high-shock laches.</li>
           <li><strong>1 (Painful):</strong> Swap to isometric hangs or light mobility; mark as <em>Modified</em>.</li>
-        </ul>
-      </div>
-      <div class="info-card">
-        <h3>Academy vs. Backyard Rig</h3>
-        <ul>
-          <li>Use <strong>Ninja Obstacle Lifting Academy</strong> shifts for dynamic flow, linking 3–5 obstacles, and specialty holds.</li>
-          <li>Use the <strong>Backyard Rig</strong> for focused grip strength (dead hangs, lock-offs), lache consistency, and quick skill reps.</li>
         </ul>
       </div>
     </div>
@@ -558,8 +585,15 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = "wnl2027_tracker_v2";
+    const STORAGE_KEY = "wnl2027_tracker_v3";
+    const START_DATE = new Date("2026-12-28T00:00:00");
     const WORLDS_DATE = new Date("2027-06-24T00:00:00");
+
+    function getCurrentWeek() {
+      const diffMs = new Date() - START_DATE;
+      const diffWeeks = Math.floor(diffMs / (1000 * 60 * 60 * 24 * 7)) + 1;
+      return Math.min(26, Math.max(1, diffWeeks));
+    }
 
     const PHASES = [
       { id: 1, name: "Phase 1: Base & Tendons", short: "P1 Base", weeks: [1, 8] },
@@ -567,6 +601,13 @@
       { id: 3, name: "Phase 3: Ninja Specificity", short: "P3 Spec", weeks: [16, 22] },
       { id: 4, name: "Phase 4: Peak & Taper", short: "P4 Peak", weeks: [23, 26] }
     ];
+
+    const WEEK_THEMES = {
+      1: "Tendon Re-Entry",
+      2: "Volume Build",
+      3: "Density & Progression",
+      4: "Deload & Reset"
+    };
 
     function getPhase(week) {
       return PHASES.find(p => week >= p.weeks[0] && week <= p.weeks[1]) || PHASES[0];
@@ -576,29 +617,102 @@
       const items = [];
       for (let w = 1; w <= 26; w++) {
         const p = getPhase(w);
-        const rx = {
-          ohp: p.id === 1 ? "3x6–8" : p.id === 2 ? "4x5" : p.id === 3 ? "3x4" : "2x3",
-          grip: p.id === 1 ? "4x20s / 3x10s" : p.id === 2 ? "4x15s / 3x12s" : p.id === 3 ? "3x12s" : "2x10s",
-          clean: p.id === 1 ? "4x3" : p.id === 2 ? "5x2" : p.id === 3 ? "4x2" : "3x2",
-          squat: p.id === 1 ? "3x10" : p.id === 2 ? "4x6" : p.id === 3 ? "3x5" : "2x5",
-          flow: p.id === 1 ? "4–5 sets" : p.id === 2 ? "5–6 sets" : p.id === 3 ? "3 full runs" : "2 crisp runs",
-          bench: p.id === 1 ? "3x8" : p.id === 2 ? "4x5" : p.id === 3 ? "3x4" : "2x3",
-          dead: p.id === 1 ? "3x5" : p.id === 2 ? "4x3" : p.id === 3 ? "3x3" : "2x2"
-        };
-        const defs = [
-          { day: 1, title: "Strict OHP", sub: "Academy + OHP", rx: rx.ohp },
-          { day: 2, title: "Dead Hangs + 90° Lock-offs", sub: "Backyard Grip", rx: rx.grip },
-          { day: 3, title: "Power Clean", sub: "Strength & Power", rx: rx.clean },
-          { day: 3, title: "Belt Squat", sub: "Strength & Power", rx: rx.squat },
-          { day: 4, title: "3–4 Obstacle Links", sub: "Academy Flow", rx: rx.flow },
-          { day: 5, title: "Bench Press", sub: "Backyard + Lift", rx: rx.bench },
-          { day: 5, title: "Deadlift", sub: "Backyard + Lift", rx: rx.dead }
-        ];
+        const mod4 = ((w - 1) % 4) + 1; // 1=re-entry/base, 2=volume, 3=density, 4=deload
+
+        // Specific ninja + lift schemes reflecting the 4-week wave
+        let defs = [];
+        if (w <= 4) {
+          const scheme = {
+            1: {
+              d1_tech: "3–4 rounds • Technical singles, cap demo reps",
+              d1_ohp: "3x8 @ RPE 6.5",
+              d2_hang: "4x20s dead hang + 3x10s 90° lock-off",
+              d2_lache: "3x4 sub-max bar-to-bar laches (soft landing)",
+              d3_clean: "4x3 (use straps if needed)",
+              d3_squat: "3x10 controlled tempo",
+              d4_link: "4 sets x 3-obstacle links (90–120s rest)",
+              d4_bal: "3x clean precision balance walks",
+              d5_bench: "3x8 @ RPE 7",
+              d5_dead: "3x5 (use straps to save grip)"
+            },
+            2: {
+              d1_tech: "4 rounds • Technical singles + transitions",
+              d1_ohp: "3x8 (add 5 lbs if clean)",
+              d2_hang: "5x20s dead hang + 3x12s 90° lock-off",
+              d2_lache: "4x4 bar-to-bar laches (focus on catch quietness)",
+              d3_clean: "4x3 (crisp hip extension)",
+              d3_squat: "4x8–10",
+              d4_link: "5 sets x 3–4 obstacle links (90s rest)",
+              d4_bal: "4x clean precision balance + agility steps",
+              d5_bench: "4x6–8",
+              d5_dead: "3x5 (use straps)"
+            },
+            3: {
+              d1_tech: "4–5 rounds • Flow efficiency, minimal chalk",
+              d1_ohp: "4x6 @ RPE 7.5–8",
+              d2_hang: "5x25s dead hang + 4x12s 90° lock-off",
+              d2_lache: "4x5 laches (slightly wider gap)",
+              d3_clean: "5x2–3",
+              d3_squat: "4x8",
+              d4_link: "5–6 sets x 4-obstacle links (75s rest, density)",
+              d4_bal: "4x timed balance-to-grip transitions",
+              d5_bench: "4x6",
+              d5_dead: "4x4 (use straps)"
+            },
+            4: {
+              d1_tech: "2–3 crisp rounds • Easy flow, leave tank full",
+              d1_ohp: "2x6 (light, fast)",
+              d2_hang: "3x15s dead hang + 2x8s lock-off",
+              d2_lache: "2x3 easy laches (zero high-shock)",
+              d3_clean: "3x2 (snappy, light)",
+              d3_squat: "2x8 (light)",
+              d4_link: "3 sets x 3-obstacle links (full rest)",
+              d4_bal: "2x clean balance flow",
+              d5_bench: "2x6 (light)",
+              d5_dead: "2x3 (light, straps)"
+            }
+          }[mod4];
+
+          defs = [
+            { day: 1, type: "ninja", title: "Academy Technical Session", sub: "Ninja Obstacle Lifting Academy", rx: scheme.d1_tech },
+            { day: 1, type: "lift", title: "Strict OHP", sub: "Barbell Strength", rx: scheme.d1_ohp },
+            { day: 2, type: "ninja", title: "Dead Hangs + 90° Lock-offs", sub: "Backyard Rig (Grip)", rx: scheme.d2_hang },
+            { day: 2, type: "ninja", title: "Laches & Swing Control", sub: "Backyard Rig (48h Elbow Rule)", rx: scheme.d2_lache },
+            { day: 3, type: "lift", title: "Power Clean", sub: "Strength & Power", rx: scheme.d3_clean },
+            { day: 3, type: "lift", title: "Belt Squat", sub: "Strength & Power", rx: scheme.d3_squat },
+            { day: 4, type: "ninja", title: "Obstacle Link Flow", sub: "Ninja Obstacle Lifting Academy", rx: scheme.d4_link },
+            { day: 4, type: "ninja", title: "Balance & Precision Footwork", sub: "Academy Floor", rx: scheme.d4_bal },
+            { day: 5, type: "lift", title: "Bench Press", sub: "Backyard + Lift", rx: scheme.d5_bench },
+            { day: 5, type: "lift", title: "Deadlift", sub: "Backyard + Lift", rx: scheme.d5_dead }
+          ];
+        } else {
+          // Weeks 5–26 progressive macrocycle templates
+          const isDeload = mod4 === 4;
+          const linkRx = p.id === 1 ? (isDeload ? "3x3-obs links" : "5x4-obs links")
+            : p.id === 2 ? (isDeload ? "3x4-obs links" : "5–6x4–5-obs links")
+            : p.id === 3 ? (isDeload ? "2 Stage runs" : "3 full Stage 1/2 sims")
+            : "2 crisp single-attempt runs";
+
+          defs = [
+            { day: 1, type: "ninja", title: "Academy Technical Session", sub: "Ninja Obstacle Lifting Academy", rx: isDeload ? "2–3 crisp rounds" : "4–5 rounds • efficiency" },
+            { day: 1, type: "lift", title: "Strict OHP / Push Press", sub: "Barbell Strength", rx: p.id === 1 ? "3x6–8" : p.id === 2 ? "4x5" : p.id === 3 ? "3x4" : "2x3" },
+            { day: 2, type: "ninja", title: "Dead Hangs + Lock-offs", sub: "Backyard Rig (Grip)", rx: p.id === 1 ? "4x20s / 3x10s" : p.id === 2 ? "4x15s / 3x12s" : p.id === 3 ? "3x12s" : "2x10s" },
+            { day: 2, type: "ninja", title: "Laches & Dynamic Transfers", sub: "Backyard Rig (48h Elbow Rule)", rx: isDeload ? "2x3 easy" : "4x4–5 clean catches" },
+            { day: 3, type: "lift", title: "Power Clean", sub: "Strength & Power (Straps OK)", rx: p.id === 1 ? "4x3" : p.id === 2 ? "5x2" : p.id === 3 ? "4x2" : "3x2" },
+            { day: 3, type: "lift", title: "Belt Squat", sub: "Strength & Power", rx: p.id === 1 ? "3x10" : p.id === 2 ? "4x6" : p.id === 3 ? "3x5" : "2x5" },
+            { day: 4, type: "ninja", title: "Obstacle Link / Course Flow", sub: "Ninja Obstacle Lifting Academy", rx: linkRx },
+            { day: 4, type: "ninja", title: "Balance & Precision Footwork", sub: "Academy Floor", rx: isDeload ? "2x clean walks" : "3–4x zero-fault runs" },
+            { day: 5, type: "lift", title: "Bench Press", sub: "Backyard + Lift", rx: p.id === 1 ? "3x8" : p.id === 2 ? "4x5" : p.id === 3 ? "3x4" : "2x3" },
+            { day: 5, type: "lift", title: "Deadlift (Use Straps)", sub: "Backyard + Lift", rx: p.id === 1 ? "3x5" : p.id === 2 ? "4x3" : p.id === 3 ? "3x3" : "2x2" }
+          ];
+        }
+
         defs.forEach((d, idx) => {
           items.push({
             id: `w${w}_s${idx}`,
             week: w,
             day: d.day,
+            type: d.type,
             phase: p.id,
             phaseName: p.name,
             title: d.title,
@@ -615,13 +729,11 @@
     }
 
     const DEFAULT_SKILLS = [
-      { id: "sk_lache", name: "Laches (Bar-to-Bar)", loc: "Backyard / Academy", target: "3x5 clean catches" },
-      { id: "sk_salmon", name: "Salmon Ladder", loc: "Backyard / Academy", target: "4x4 rungs" },
+      { id: "sk_salmon", name: "Salmon Ladder", loc: "Backyard / Academy", target: "3x4 rungs clean" },
       { id: "sk_cliff", name: "Cliffhanger / Ledge Traverse", loc: "Academy", target: "3x clean transitions" },
       { id: "sk_rings", name: "Rings / Flying Bar", loc: "Backyard / Academy", target: "4x clean transfers" },
       { id: "sk_peg", name: "Pegboard", loc: "Academy", target: "2x full routes" },
-      { id: "sk_wall", name: "Warp Wall", loc: "Academy", target: "3x confident runs" },
-      { id: "sk_bal", name: "Balance / Precision Steps", loc: "Academy", target: "3x zero-foot-fault" }
+      { id: "sk_wall", name: "Warp Wall", loc: "Academy", target: "3x confident runs" }
     ];
 
     function loadState() {
@@ -632,7 +744,7 @@
       return {
         sessions: buildDefaultSessions(),
         customSkills: DEFAULT_SKILLS.slice(),
-        skillLogs: {} // key: `${week}_${skillId}` -> { status, feel, date, notes }
+        skillLogs: {}
       };
     }
 
@@ -654,12 +766,24 @@
     for (let w = 1; w <= 26; w++) {
       const o = document.createElement("option");
       o.value = String(w);
-      o.textContent = `Week ${w}`;
+      o.textContent = WEEK_THEMES[w] ? `Week ${w} — ${WEEK_THEMES[w]}` : `Week ${w}`;
       weekFilter.appendChild(o);
     }
-    weekFilter.value = "1";
+    const currentWeek = getCurrentWeek();
+    weekFilter.value = String(currentWeek);
 
     const statusFilter = document.getElementById("statusFilter");
+    const jumpBtn = document.getElementById("jumpCurrentWeekBtn");
+    jumpBtn.textContent = `↳ Jump to Current Week (Week ${currentWeek})`;
+    jumpBtn.addEventListener("click", () => {
+      const cw = getCurrentWeek();
+      weekFilter.value = String(cw);
+      statusFilter.value = "all";
+      updateDashboard();
+      renderSessions();
+      renderSkills();
+      document.getElementById("sessionsList").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
 
     function updateDashboard() {
       const total = state.sessions.length;
@@ -675,19 +799,17 @@
       document.getElementById("statFeel").textContent = avgFeel;
       document.getElementById("totalSessionsLabel").textContent = `${loggedList.length} / ${total} logged`;
 
-      // Progress ring
       const circ = 213.6;
       const offset = circ - (rate / 100) * circ;
       document.getElementById("ringProgress").style.strokeDashoffset = offset;
       document.getElementById("ringPct").textContent = `${Math.round(rate)}%`;
 
-      // Hero phase text based on selected week
-      const selW = weekFilter.value === "all" ? 1 : Number(weekFilter.value);
+      const selW = weekFilter.value === "all" ? getCurrentWeek() : Number(weekFilter.value);
       const p = getPhase(selW);
       document.getElementById("heroPhaseTag").textContent = p.name;
-      document.getElementById("heroTitle").textContent = weekFilter.value === "all" ? "Full 26-Week Macrocycle" : `Week ${selW} Training Log`;
+      const theme = WEEK_THEMES[selW] ? ` — ${WEEK_THEMES[selW]}` : "";
+      document.getElementById("heroTitle").textContent = weekFilter.value === "all" ? "Full 26-Week Macrocycle" : `Week ${selW}${theme}`;
 
-      // Phase bars
       const grid = document.getElementById("phaseBarGrid");
       grid.innerHTML = "";
       PHASES.forEach(ph => {
@@ -724,11 +846,14 @@
       filtered.forEach(s => {
         const card = document.createElement("div");
         card.className = `card ${s.status.toLowerCase()}`;
+        const typeBadge = s.type === "ninja"
+          ? `<span class="badge badge-ninja">Ninja</span>`
+          : `<span class="badge badge-lift">Strength</span>`;
         card.innerHTML = `
           <div class="card-top">
             <div class="badges">
               <span class="badge badge-day">W${s.week} • Day ${s.day}</span>
-              <span class="badge">${s.phaseName}</span>
+              ${typeBadge}
             </div>
             <span class="badge badge-rx">${s.rx}</span>
           </div>
@@ -757,8 +882,8 @@
               <input type="date" data-id="${s.id}" data-field="date" value="${s.date || ""}" />
             </div>
             <div class="field">
-              <label>Load (lbs) / Notes</label>
-              <input type="text" data-id="${s.id}" data-field="notes" placeholder="e.g. 225 lbs, felt snappy" value="${(s.notes||"").replace(/"/g,"&quot;")}" />
+              <label>Load / Reps / Notes</label>
+              <input type="text" data-id="${s.id}" data-field="notes" placeholder="e.g. 225 lbs or clean reps" value="${(s.notes||"").replace(/"/g,"&quot;")}" />
             </div>
           </div>
         `;
@@ -783,7 +908,7 @@
     function renderSkills() {
       const container = document.getElementById("skillsList");
       container.innerHTML = "";
-      const activeWeek = weekFilter.value === "all" ? "1" : weekFilter.value;
+      const activeWeek = weekFilter.value === "all" ? String(getCurrentWeek()) : weekFilter.value;
       const sf = statusFilter.value;
 
       state.customSkills.forEach(sk => {
